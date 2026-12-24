@@ -103,9 +103,6 @@
   .stat .l{font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);}
 
   .btn:disabled{opacity:0.55; cursor:default;}
-  .dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; vertical-align:middle;}
-  .dot.ok{background:var(--sec-green);}
-  .dot.pending{background:var(--accent);}
 
   /* ---------- toolbar ---------- */
   .toolbar{
@@ -171,7 +168,6 @@
     padding:3px 8px; border-radius:100px; border:1px solid var(--border); color:var(--text-muted);
   }
   .badge.on{border-color:transparent; background:color-mix(in srgb, var(--sec-green) 20%, var(--surface)); color:var(--sec-green);}
-  .syncdot-cell{width:14px; text-align:center;}
   .refbtn{color:var(--text-muted); text-decoration:none;}
   .refbtn:hover{color:var(--accent);}
 
@@ -197,10 +193,7 @@
     tbody tr{border-radius:12px; border:1px solid var(--border); margin-bottom:10px; padding:4px 2px; position:relative;}
     td{padding:5px 14px;}
     td.name{font-size:1.05rem; padding-top:14px; padding-right:36px;}
-    td.syncdot-cell{position:absolute; top:14px; left:14px; width:auto; padding:0;}
-    td.syncdot-cell .dot{margin-right:0;}
     td.refcell{position:absolute; top:10px; right:8px; width:auto; padding:6px;}
-    td.name{padding-left:26px;}
     td[data-label]{display:flex; justify-content:space-between; align-items:center; gap:12px;}
     td[data-label]::before{
       content:attr(data-label); font-size:0.66rem; text-transform:uppercase; letter-spacing:0.05em;
@@ -509,7 +502,6 @@
         <table>
           <thead>
             <tr>
-              <th></th>
               <th>Name</th>
               <th class="col-artist">Artist</th>
               <th class="num col-bpm">BPM</th>
@@ -521,7 +513,7 @@
             </tr>
           </thead>
           <tbody id="songRows">
-            <tr><td colspan="9" class="empty-state">Loading your song list…</td></tr>
+            <tr><td colspan="8" class="empty-state">Loading your song list…</td></tr>
           </tbody>
         </table>
       </div>
@@ -822,12 +814,6 @@
   };
 
   // ---------------- rendering ----------------
-  function isPending(song){
-    if(!song.syncedAt) return true;
-    if(!song.updatedAt) return false;
-    return new Date(song.updatedAt).getTime() > new Date(song.syncedAt).getTime();
-  }
-
   // Songs belonging to the active tab (All / AM Set / PM Set), before search & filters.
   // A song is "in" a set purely by having a Set # for that set — there's no separate flag.
   function songsInView(){
@@ -867,12 +853,12 @@
     var list = getFiltered();
     if(!state.songs.length){
       var canImport = songsLoaded && !document.body.classList.contains('locked');
-      els.rows.innerHTML = '<tr><td colspan="9" class="empty-state">' + escapeHtml(emptyMessage) +
+      els.rows.innerHTML = '<tr><td colspan="8" class="empty-state">' + escapeHtml(emptyMessage) +
         (canImport ? '<br><br><button type="button" class="btn btn-primary" id="importBtn">Import songs from backup</button>' : '') + '</td></tr>';
       return;
     }
     if(list.length === 0){
-      els.rows.innerHTML = '<tr><td colspan="9" class="empty-state">No songs match your filters.</td></tr>';
+      els.rows.innerHTML = '<tr><td colspan="8" class="empty-state">No songs match your filters.</td></tr>';
       return;
     }
     els.rows.innerHTML = list.map(function(s){
@@ -880,10 +866,8 @@
       var shown = parsed.slice(0,4).map(chipHtml).join('');
       var extra = parsed.length > 4 ? '<span class="chip" data-color="unknown">+'+(parsed.length-4)+'</span>' : '';
       var structureCell = parsed.length ? '<div class="structure-preview">'+shown+extra+'</div>' : '<span class="structure-empty">not charted</span>';
-      var pending = isPending(s);
       var video = chartVideoUrl(s);
       return '<tr data-id="'+escapeHtml(s.id)+'">'+
-        '<td class="syncdot-cell"><span class="dot '+(pending?'pending':'ok')+'" title="'+(pending?'Pending sync':'Synced')+'"></span></td>'+
         '<td class="name">'+escapeHtml(s.name || '(untitled)')+'</td>'+
         '<td class="artist col-artist" data-label="Artist">'+escapeHtml(s.artist||'—')+'</td>'+
         '<td class="num bpm col-bpm" data-label="BPM">'+(s.bpm!=null?s.bpm:'—')+'</td>'+
