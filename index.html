@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Drum Chart Library</title><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="Drum Charts"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
+<html lang="en"><head><meta charset="utf-8"><title>Drum Chart Library</title><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="Drum Charts"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
@@ -442,6 +442,8 @@
   /* ---------- editing lock + messages ---------- */
   body.locked #addBtn, body.locked #clearSetsBtn, body.locked #editModeBtn,
   body.locked #setSearchWrap, body.locked .setsheet-remove{display:none !important;}
+  .topright{display:flex; align-items:center; gap:12px;}
+  .syncstate{font-size:0.82rem; font-weight:600; color:var(--accent);}
   .lock-error{color:var(--danger); min-height:1.3em; font-size:0.84rem; margin:8px 0 12px;}
   #passInput{width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:16px;}
   .notice{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; width:max-content; max-width:calc(100vw - 40px);
@@ -457,7 +459,7 @@
     <div class="titleblock">
       <h1>Drum Chart Library</h1>
     </div>
-    <button type="button" class="btn" id="lockBtn" hidden>Unlock editing</button>
+    <div class="topright"><span class="syncstate" id="syncState" role="status" hidden></span><button type="button" class="btn" id="lockBtn" hidden>Unlock editing</button></div>
   </header>
 
   <div id="listView">
@@ -752,6 +754,7 @@
   var state = { songs: [], mode: 'loading', editingId: null, isNew: false, chartRows: [], view: 'all', panelSong: null };
   var db = null;
   var EDITOR_EMAIL = 'editor@example.com'; // must match the Firestore rules
+  var offlineReady = false;                // true once songs are being stored on this device
   var songsLoaded = false;                 // true once the server's list has arrived
   var emptyMessage = 'Loading your song list…';
 
@@ -1251,25 +1254,33 @@
       data.chart = Object.assign({}, current && current.chart, data.chart);
       writePromise = db.collection('songs').doc(newId).update(Object.assign({}, data, {updatedAt:now}));
     }
+    // Offline, Firestore keeps the change on this device and its promise only settles
+    // once the server answers. So stop waiting after a moment and say where the edit is.
+    var parked = false;
     var slow = setTimeout(function(){
-      setSaveStatus('Still saving — check the internet and keep this page open.', true);
-    }, 6000);
-    // Wait for the write to actually land before confirming — a rejected write (bad
-    // rules, a stale document, a transient hiccup) used to be swallowed silently
-    // while the panel closed anyway, making it look like Save had done nothing.
-    // The panel itself stays open either way: Save no longer closes it, so you can
-    // keep working on the song (or back out yourself with Cancel/Done).
+      parked = true;
+      els.saveBtn.disabled = false;
+      if(!offlineReady){
+        setSaveStatus('Still saving — check the internet and keep this page open.', true);
+        return;
+      }
+      if(wasNew) markSavedInPlace(newId);
+      setSaveStatus('Saved on this device. It will sync when you’re online.', false);
+    }, navigator.onLine === false ? 300 : 4000);
+    var stillHere = function(){ return !els.panel.hidden && !els.editMode.hidden && (state.editingId === newId || (wasNew && state.isNew)); };
     writePromise.then(function(){
       clearTimeout(slow);
-      els.saveBtn.disabled = false;
+      if(!parked) els.saveBtn.disabled = false;
+      if(!stillHere()) return;
       if(wasNew) markSavedInPlace(newId);
       setSaveStatus('Saved.', false);
     }).catch(function(e){
       clearTimeout(slow);
       console.error('save failed', e);
-      els.saveBtn.disabled = false;
+      if(!parked) els.saveBtn.disabled = false;
       var code = e && e.code ? e.code : 'unknown';
-      setSaveStatus('Save failed (' + code + ') — your edits are still here, try again.', true);
+      if(stillHere()) setSaveStatus('Save failed (' + code + ') — your edits are still here, try again.', true);
+      else notify('“' + data.name + '” did not save (' + code + ').');
     });
   }
 
@@ -1662,8 +1673,42 @@
     firebase.initializeApp(cfg);
     db = firebase.firestore();
     firebase.auth().onAuthStateChanged(function(user){ setUnlocked(!!user); });
-    db.collection('songs').onSnapshot(function(snap){
-      if(!snap.metadata.fromCache) songsLoaded = true;
+    // Store the songs on this device so the charts open without internet.
+    db.enablePersistence({synchronizeTabs:true}).then(function(){ offlineReady = true; }, function(e){
+      console.warn('offline storage unavailable', e && e.code);
+    }).then(listen);
+    if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
+    window.addEventListener('online', updateSyncState);
+    window.addEventListener('offline', updateSyncState);
+  }
+
+  // ---------------- offline / waiting-to-sync label ----------------
+  var sync = {fromCache:true, pending:false};
+  var syncTimer = null;
+  function updateSyncState(){
+    var el = document.getElementById('syncState');
+    var offline = sync.fromCache || navigator.onLine === false;
+    clearTimeout(syncTimer);
+    if(!offline && !sync.pending){ el.hidden = true; return; }
+    // Short waits are normal, so only show the label if it lasts.
+    syncTimer = setTimeout(function(){
+      el.textContent = sync.pending ? 'Changes waiting to sync' : 'Offline';
+      el.hidden = false;
+    }, navigator.onLine === false ? 0 : 3000);
+  }
+
+  function listen(){
+    var first = true;
+    updateSyncState();
+    db.collection('songs').onSnapshot({includeMetadataChanges:true}, function(snap){
+      sync.fromCache = snap.metadata.fromCache;
+      sync.pending = snap.metadata.hasPendingWrites;
+      updateSyncState();
+      var wasLoaded = songsLoaded;
+      if(!sync.fromCache) songsLoaded = true;
+      // Nothing visible changed (only the sync status did): leave the page alone.
+      if(!first && wasLoaded === songsLoaded && !snap.docChanges().length) return;
+      first = false;
       state.songs = snap.docs.map(function(d){ return Object.assign({}, d.data(), {id:d.id}); });
       emptyMessage = songsLoaded ? 'No songs yet.' : 'Can’t reach your songs. Check the internet connection.';
       renderAll();
@@ -1671,6 +1716,10 @@
       console.error('songs snapshot error', err);
       showProblem('Could not load your songs (' + (err.code || 'unknown') + '). Reload the page to try again.');
     });
+  }
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(function(e){ console.warn('offline page unavailable', e); });
   }
 
   boot();
