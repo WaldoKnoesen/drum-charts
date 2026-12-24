@@ -1,0 +1,1680 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Drum Chart Library</title><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="Drum Charts"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#faf8f3;
+    --surface:#ffffff;
+    --surface-2:#f2eee3;
+    --surface-3:#e9e3d4;
+    --border:#e2dcc9;
+    --text:#221e17;
+    --text-muted:#726b58;
+    --text-faint:#a49c86;
+    --accent:#bf5527;
+    --accent-ink:#fffaf5;
+    --accent-soft:#f4e2d4;
+    --danger:#b23b3b;
+    --sec-gray:#7d7562;
+    --sec-red:#b8483f;
+    --sec-yellow:#b3821f;
+    --sec-purple:#7657a8;
+    --sec-blue:#3a7ca5;
+    --sec-green:#4f8c58;
+    --shadow: 0 12px 32px -12px rgba(40,30,10,0.28);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#151210;
+      --surface:#1e1a16;
+      --surface-2:#262019;
+      --surface-3:#332b21;
+      --border:#3c3325;
+      --text:#f2ebdd;
+      --text-muted:#b3a891;
+      --text-faint:#7c7360;
+      --accent:#e2793f;
+      --accent-ink:#1a1109;
+      --accent-soft:#3d2717;
+      --danger:#e0716a;
+      --sec-gray:#a39a84;
+      --sec-red:#d97b71;
+      --sec-yellow:#d6ab4c;
+      --sec-purple:#a58ad4;
+      --sec-blue:#6fb1dc;
+      --sec-green:#7fbb85;
+      --shadow: 0 12px 32px -12px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#151210;
+    --surface:#1e1a16;
+    --surface-2:#262019;
+    --surface-3:#332b21;
+    --border:#3c3325;
+    --text:#f2ebdd;
+    --text-muted:#b3a891;
+    --text-faint:#7c7360;
+    --accent:#e2793f;
+    --accent-ink:#1a1109;
+    --accent-soft:#3d2717;
+    --danger:#e0716a;
+    --sec-gray:#a39a84;
+    --sec-red:#d97b71;
+    --sec-yellow:#d6ab4c;
+    --sec-purple:#a58ad4;
+    --sec-blue:#6fb1dc;
+    --sec-green:#7fbb85;
+    --shadow: 0 12px 32px -12px rgba(0,0,0,0.6);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', system-ui, sans-serif;
+    padding-inline:20px;
+    padding-block:28px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces', Georgia, serif; text-wrap:balance; margin:0;}
+  .num, input[type="number"], .bpm, .timesig, .id-tag{ font-family:'IBM Plex Mono', monospace; font-variant-numeric:tabular-nums; }
+
+  a{color:var(--accent);}
+
+  .wrap{max-width:1180px; margin:0 auto;}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex; flex-wrap:wrap; gap:18px 28px; align-items:flex-end; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .titleblock h1{font-size:clamp(1.7rem,3vw,2.3rem); font-weight:700; letter-spacing:-0.01em;}
+  .titleblock p{margin:6px 0 0; color:var(--text-muted); font-size:0.95rem; max-width:52ch;}
+  .stats{display:flex; gap:10px; flex-wrap:wrap;}
+  .stat{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:8px 14px; min-width:88px; text-align:center;
+  }
+  .stat .n{font-family:'IBM Plex Mono',monospace; font-size:1.25rem; font-weight:500; display:block; font-variant-numeric:tabular-nums;}
+  .stat .l{font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);}
+
+  .btn:disabled{opacity:0.55; cursor:default;}
+  .dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; vertical-align:middle;}
+  .dot.ok{background:var(--sec-green);}
+  .dot.pending{background:var(--accent);}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;
+  }
+  .search{position:relative; flex:1 1 220px; min-width:180px;}
+  .search input{
+    width:100%; padding:9px 12px 9px 34px; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:0.92rem;
+  }
+  .search svg{position:absolute; left:10px; top:50%; transform:translateY(-50%); opacity:0.55; width:15px; height:15px;}
+  select, .btn, .chipbtn{
+    font-family:inherit; font-size:0.86rem; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); padding:9px 12px; cursor:pointer;
+  }
+  .chipbtn{display:inline-flex; align-items:center; gap:6px; user-select:none;}
+  .chipbtn input{accent-color:var(--accent);}
+  .chipbtn.active{border-color:var(--accent); background:var(--accent-soft);}
+  .btn-primary{
+    background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600;
+  }
+  .btn-primary:hover{filter:brightness(1.05);}
+  .spacer{flex:1 1 auto;}
+
+  /* ---------- column visibility toggles ---------- */
+  .colToggles{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px;}
+  .colToggles .ct-label{font-size:0.72rem; color:var(--text-muted); margin-right:2px;}
+  .colbtn{
+    font-family:inherit; font-size:0.76rem; padding:5px 11px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--border); background:var(--surface); color:var(--text-muted);
+  }
+  .colbtn:hover{border-color:var(--accent);}
+  .colbtn.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600;}
+
+  /* ---------- table ---------- */
+  .tablewrap{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden;
+  }
+  .tablewrap.hide-artist .col-artist,
+  .tablewrap.hide-bpm .col-bpm,
+  .tablewrap.hide-timesig .col-timesig,
+  .tablewrap.hide-structure .col-structure,
+  .tablewrap.hide-am .col-am,
+  .tablewrap.hide-pm .col-pm{display:none;}
+  table{width:100%; border-collapse:collapse; font-size:0.88rem;}
+  thead th{
+    text-align:left; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--text-muted); font-weight:600; padding:11px 14px; background:var(--surface-2);
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  tbody tr{border-bottom:1px solid var(--border); cursor:pointer; transition:background .12s;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:var(--surface-2);}
+  td{padding:11px 14px; vertical-align:middle;}
+  td.name{font-weight:600;}
+  td.artist{color:var(--text-muted);}
+  .structure-preview{
+    display:flex; gap:4px; flex-wrap:nowrap; overflow:hidden; max-width:280px;
+  }
+  .structure-empty{color:var(--text-faint); font-style:italic; font-size:0.82rem;}
+  .badge{
+    display:inline-flex; align-items:center; gap:4px; font-size:0.72rem; font-weight:500;
+    padding:3px 8px; border-radius:100px; border:1px solid var(--border); color:var(--text-muted);
+  }
+  .badge.on{border-color:transparent; background:color-mix(in srgb, var(--sec-green) 20%, var(--surface)); color:var(--sec-green);}
+  .syncdot-cell{width:14px; text-align:center;}
+  .refbtn{color:var(--text-muted); text-decoration:none;}
+  .refbtn:hover{color:var(--accent);}
+
+  .chip{
+    display:inline-flex; align-items:center; font-size:0.72rem; font-weight:500;
+    padding:3px 9px; border-radius:100px; white-space:nowrap; line-height:1.3;
+  }
+  .chip[data-color="gray"]{background:color-mix(in srgb, var(--sec-gray) 16%, var(--surface)); color:var(--sec-gray); border:1px solid color-mix(in srgb, var(--sec-gray) 30%, var(--surface));}
+  .chip[data-color="red"]{background:color-mix(in srgb, var(--sec-red) 16%, var(--surface)); color:var(--sec-red); border:1px solid color-mix(in srgb, var(--sec-red) 30%, var(--surface));}
+  .chip[data-color="yellow"]{background:color-mix(in srgb, var(--sec-yellow) 20%, var(--surface)); color:var(--sec-yellow); border:1px solid color-mix(in srgb, var(--sec-yellow) 34%, var(--surface));}
+  .chip[data-color="purple"]{background:color-mix(in srgb, var(--sec-purple) 16%, var(--surface)); color:var(--sec-purple); border:1px solid color-mix(in srgb, var(--sec-purple) 30%, var(--surface));}
+  .chip[data-color="blue"]{background:color-mix(in srgb, var(--sec-blue) 16%, var(--surface)); color:var(--sec-blue); border:1px solid color-mix(in srgb, var(--sec-blue) 30%, var(--surface));}
+  .chip[data-color="green"]{background:color-mix(in srgb, var(--sec-green) 16%, var(--surface)); color:var(--sec-green); border:1px solid color-mix(in srgb, var(--sec-green) 30%, var(--surface));}
+  .chip[data-color="unknown"]{background:transparent; color:var(--text-faint); border:1px dashed var(--border);}
+
+  .empty-state{padding:60px 20px; text-align:center; color:var(--text-muted);}
+
+  /* ---------- mobile cards ---------- */
+  .cardlist{display:none;}
+  @media (max-width: 760px){
+    thead{display:none;}
+    table, tbody, tr, td{display:block; width:100%;}
+    tbody tr{border-radius:12px; border:1px solid var(--border); margin-bottom:10px; padding:4px 2px; position:relative;}
+    td{padding:5px 14px;}
+    td.name{font-size:1.05rem; padding-top:14px; padding-right:36px;}
+    td.syncdot-cell{position:absolute; top:14px; left:14px; width:auto; padding:0;}
+    td.syncdot-cell .dot{margin-right:0;}
+    td.refcell{position:absolute; top:10px; right:8px; width:auto; padding:6px;}
+    td.name{padding-left:26px;}
+    td[data-label]{display:flex; justify-content:space-between; align-items:center; gap:12px;}
+    td[data-label]::before{
+      content:attr(data-label); font-size:0.66rem; text-transform:uppercase; letter-spacing:0.05em;
+      color:var(--text-muted); font-weight:600; flex:0 0 auto;
+    }
+    td.td-structure{flex-direction:column; align-items:flex-start; gap:6px; padding-bottom:12px;}
+    td.td-structure .structure-preview{max-width:100%; flex-wrap:wrap;}
+    .tablewrap{background:transparent; border:none;}
+  }
+
+  /* ---------- full-page song detail ---------- */
+  .panel{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    display:flex; flex-direction:column;
+  }
+  .panel-head{
+    padding:16px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .panel-head h2{font-size:1.4rem;}
+  .backbtn{
+    background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.88rem; font-weight:600;
+    line-height:1; padding:6px 4px; display:inline-flex; align-items:center; gap:5px;
+  }
+  .backbtn:hover{color:var(--accent);}
+  .panel-body{padding:22px 24px; display:flex; flex-direction:column; gap:16px;}
+  .detail-grid{display:grid; grid-template-columns:1fr 300px; gap:28px; align-items:start;}
+  @media (max-width: 820px){ .detail-grid{grid-template-columns:1fr;} }
+  .side-meta{
+    display:flex; flex-direction:column; gap:10px; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px;
+  }
+  .side-meta .row{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:0.86rem;}
+  .side-meta .row .k{color:var(--text-muted);}
+  .side-meta .row .v{font-weight:600; text-align:right;}
+  .edit-meta-col{display:flex; flex-direction:column; gap:14px;}
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field label{font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); font-weight:600;}
+  .field input[type="text"], .field input[type="number"], .field input[type="url"], .field textarea{
+    width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--text); font-size:0.92rem; font-family:inherit;
+  }
+  .field textarea{min-height:64px; resize:vertical; font-family:'IBM Plex Mono', monospace; font-size:0.85rem;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .checkrow{display:flex; gap:18px; flex-wrap:wrap;}
+  .checkfield{display:flex; align-items:center; gap:7px; font-size:0.88rem;}
+  .checkfield input{accent-color:var(--accent); width:16px; height:16px;}
+  .preview-chips{display:flex; flex-wrap:wrap; gap:6px; padding:10px; background:var(--surface-2); border-radius:9px; min-height:34px;}
+  .panel-foot{
+    padding:16px 20px; border-top:1px solid var(--border); display:flex; gap:10px; align-items:center;
+  }
+  .status-pill{font-size:0.74rem; color:var(--text-muted); margin-right:auto;}
+  .danger-text{color:var(--danger); background:none; border:1px solid transparent; font-size:0.84rem; cursor:pointer; padding:8px 4px;}
+  .btn-danger{background:var(--danger); border-color:var(--danger); color:#fff; font-weight:600;}
+  .btn-danger:hover{filter:brightness(1.08);}
+
+  /* ---------- confirm modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(20,17,10,0.45); display:flex; align-items:center;
+    justify-content:center; padding:20px; z-index:50;
+  }
+  .modal-box{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px 24px;
+    max-width:420px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal-box h3{font-size:1.08rem; margin-bottom:10px; font-family:'IBM Plex Sans',sans-serif;}
+  .modal-box p{font-size:0.86rem; color:var(--text-muted); line-height:1.5; margin-bottom:18px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:10px;}
+
+  .legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .footer-note{margin-top:22px; font-size:0.8rem; color:var(--text-faint); max-width:70ch;}
+
+  /* ---------- chart (drum notation) ---------- */
+  .chart-section{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:14px 14px 16px;
+  }
+  .chart-section-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px;}
+  .chart-section-head h3{font-size:0.98rem; font-weight:600; font-family:'IBM Plex Sans',sans-serif;}
+  .chart-section-head span{font-size:0.72rem; color:var(--text-muted);}
+  .chartnote{font-size:0.78rem; color:var(--text-muted); background:var(--surface); border:1px dashed var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;}
+  .chartrows{border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:10px;}
+  .chartrows-head{
+    display:grid; grid-template-columns:40px 1.3fr 1.7fr 26px; gap:6px; align-items:center;
+    padding:6px 10px; background:var(--surface-2); border-bottom:1px solid var(--border);
+    font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted);
+  }
+  .chartrow{
+    display:grid; grid-template-columns:40px 1.3fr 1.7fr 26px; gap:6px; align-items:start;
+    background:var(--surface); border-bottom:1px solid var(--border); border-left:4px solid transparent;
+    padding:6px 10px;
+  }
+  .chartrow:last-child{border-bottom:none;}
+  .chartrow[data-color="gray"]{border-left-color:var(--sec-gray);}
+  .chartrow[data-color="red"]{border-left-color:var(--sec-red);}
+  .chartrow[data-color="yellow"]{border-left-color:var(--sec-yellow);}
+  .chartrow[data-color="purple"]{border-left-color:var(--sec-purple);}
+  .chartrow[data-color="blue"]{border-left-color:var(--sec-blue);}
+  .chartrow[data-color="green"]{border-left-color:var(--sec-green);}
+  .chartrow input, .chartrow textarea{
+    font-family:inherit; font-size:0.82rem; border-radius:5px; border:1px solid transparent;
+    background:transparent; color:var(--text); padding:5px 6px; width:100%;
+  }
+  .chartrow input:focus, .chartrow textarea:focus{border-color:var(--border); background:var(--surface-2);}
+  .chartrow textarea.cr-note{
+    resize:none; overflow:hidden; min-height:28px; line-height:1.35;
+  }
+  .rowmove{display:flex; flex-direction:column; gap:2px; align-items:center; padding-top:2px;}
+  .rowmove button{
+    background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:0.62rem; line-height:1;
+    padding:2px; width:20px; height:16px; border-radius:4px;
+  }
+  .rowmove button:hover:not(:disabled){color:var(--accent); background:var(--surface-2);}
+  .rowmove button:disabled{opacity:0.25; cursor:default;}
+  .chartrow .rowdel{
+    background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:0.95rem; padding:4px;
+    width:26px; height:26px; border-radius:6px; align-self:center;
+  }
+  .chartrow .rowdel:hover{color:var(--danger); background:var(--surface-2);}
+  .chart-empty{font-size:0.82rem; color:var(--text-faint); font-style:italic; padding:8px 2px;}
+  .addrow-btn{width:100%; padding:8px; font-size:0.82rem;}
+  .chart-view{display:flex; flex-direction:column; gap:0; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:10px;}
+  .chart-view-row{display:flex; align-items:flex-start; gap:10px; padding:7px 10px; border-bottom:1px solid var(--border); background:var(--surface); font-size:0.86rem;}
+  .chart-view-row:last-child{border-bottom:none;}
+  .chart-view-row .label{font-weight:600; min-width:120px; align-self:center;}
+  .chart-view-row .note{color:var(--text-muted); font-size:calc(0.82rem * var(--setsheet-fs, 1)); white-space:pre-line;}
+  .chart-video-link{
+    display:inline-flex; align-items:center; gap:7px; font-size:0.86rem; font-weight:500;
+    color:var(--accent); text-decoration:none; padding:8px 12px; border:1px solid var(--border);
+    border-radius:8px; background:var(--surface);
+  }
+  .chart-video-link:hover{border-color:var(--accent);}
+  .videocell{width:14px;}
+
+  /* ---------- set page: search-to-add ---------- */
+  .setsearch{position:relative; margin-bottom:14px;}
+  .setsearch-box{position:relative;}
+  .setsearch-box input{
+    width:100%; padding:10px 14px 10px 36px; border-radius:10px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:0.92rem;
+  }
+  .setsearch-box svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:0.55; width:15px; height:15px;}
+  .setsearch-results{
+    position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:10; max-height:320px; overflow-y:auto;
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.12);
+  }
+  .setsearch-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; cursor:pointer;
+    border-bottom:1px solid var(--border); font-size:0.88rem;
+  }
+  .setsearch-item:last-child{border-bottom:none;}
+  .setsearch-item:hover{background:var(--surface-2);}
+  .setsearch-item .ssi-name{font-weight:600;}
+  .setsearch-item .ssi-artist{color:var(--text-muted); font-size:0.8rem; font-weight:400;}
+  .setsearch-item .ssi-add{
+    font-size:0.76rem; font-weight:600; color:var(--accent); white-space:nowrap; flex:0 0 auto;
+  }
+  .setsearch-empty{padding:12px 14px; font-size:0.84rem; color:var(--text-muted);}
+  .setsearch-item.picking{cursor:default; align-items:center;}
+  .setadd-picker{display:flex; align-items:center; gap:8px; flex:0 0 auto;}
+  .setadd-picker label{font-size:0.76rem; color:var(--text-muted); white-space:nowrap;}
+  .setadd-numinput{
+    width:52px; padding:5px 6px; border-radius:6px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:0.86rem; text-align:center;
+  }
+  .setadd-confirm, .setadd-cancel{
+    font-family:inherit; font-size:0.76rem; font-weight:600; border-radius:6px; padding:5px 9px; cursor:pointer; border:1px solid var(--border); background:var(--surface);
+  }
+  .setadd-confirm{color:var(--accent-ink); background:var(--accent); border-color:var(--accent);}
+  .setadd-cancel{color:var(--text-muted);}
+  .setadd-cancel:hover{color:var(--danger); border-color:var(--danger);}
+
+  /* ---------- set sheet text-size control ---------- */
+  .fontctrl{display:flex; align-items:center; gap:8px; margin-left:6px;}
+  .fontctrl-btn{
+    font-family:'IBM Plex Mono',monospace; font-size:0.86rem; font-weight:600; width:32px; height:32px;
+    border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer;
+  }
+  .fontctrl-btn:hover:not(:disabled){border-color:var(--accent); color:var(--accent);}
+  .fontctrl-btn:disabled{opacity:0.4; cursor:default;}
+  .fontctrl-val{font-family:'IBM Plex Mono',monospace; font-size:0.8rem; color:var(--text-muted); min-width:3.4em; text-align:center;}
+  .fontctrl-reset{
+    font-size:0.76rem; color:var(--text-muted); background:none; border:1px solid transparent; cursor:pointer;
+    padding:6px 8px; border-radius:6px;
+  }
+  .fontctrl-reset:hover{color:var(--accent); border-color:var(--border);}
+
+  /* ---------- set sheet (full-set read-through on AM/PM tabs) ---------- */
+  .setsheet{display:flex; flex-direction:column; gap:16px;}
+  .setsheet-song{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:16px 18px 18px; cursor:pointer; transition:border-color .12s;
+  }
+  .setsheet-song:hover{border-color:var(--accent);}
+  .setsheet-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin-bottom:10px;}
+  .setsheet-title{display:flex; align-items:baseline; gap:10px;}
+  .setsheet-num{
+    font-family:'IBM Plex Mono',monospace; font-size:0.95rem; font-weight:600; color:var(--text-muted);
+    min-width:1.4em; text-align:right;
+  }
+  .setsheet-title h3{font-size:1.1rem;}
+  .setsheet-meta{display:flex; gap:10px 14px; font-size:0.8rem; color:var(--text-muted); flex-wrap:wrap; align-items:center;}
+  .setsheet-remove{
+    font-family:inherit; font-size:0.76rem; font-weight:600; color:var(--text-muted);
+    background:none; border:1px solid var(--border); border-radius:7px; width:28px; height:28px; padding:0; line-height:1; cursor:pointer;
+  }
+  .setsheet-remove:hover{color:var(--danger); border-color:var(--danger);}
+  .setsheet-empty{
+    padding:44px 20px; text-align:center; color:var(--text-muted);
+    background:var(--surface); border:1px dashed var(--border); border-radius:14px;
+  }
+
+  /* ---------- set tabs ---------- */
+  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tabbtn{
+    font-family:inherit; font-size:0.86rem; font-weight:600; padding:8px 16px; border-radius:9px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text-muted); cursor:pointer;
+  }
+  .tabbtn:hover{border-color:var(--accent);}
+  .tabbtn.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+
+  /* ---------- read-only song view ---------- */
+  .viewmeta{
+    display:flex; flex-wrap:wrap; gap:6px 14px; font-size:0.84rem; color:var(--text-muted);
+    padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--border);
+  }
+  .chart-view-row{border-left:4px solid transparent;}
+  .chart-view-row[data-color="gray"]{border-left-color:var(--sec-gray); background:color-mix(in srgb, var(--sec-gray) 9%, var(--surface));}
+  .chart-view-row[data-color="gray"] .label{color:var(--sec-gray);}
+  .chart-view-row[data-color="red"]{border-left-color:var(--sec-red); background:color-mix(in srgb, var(--sec-red) 9%, var(--surface));}
+  .chart-view-row[data-color="red"] .label{color:var(--sec-red);}
+  .chart-view-row[data-color="yellow"]{border-left-color:var(--sec-yellow); background:color-mix(in srgb, var(--sec-yellow) 11%, var(--surface));}
+  .chart-view-row[data-color="yellow"] .label{color:var(--sec-yellow);}
+  .chart-view-row[data-color="purple"]{border-left-color:var(--sec-purple); background:color-mix(in srgb, var(--sec-purple) 9%, var(--surface));}
+  .chart-view-row[data-color="purple"] .label{color:var(--sec-purple);}
+  .chart-view-row[data-color="blue"]{border-left-color:var(--sec-blue); background:color-mix(in srgb, var(--sec-blue) 9%, var(--surface));}
+  .chart-view-row[data-color="blue"] .label{color:var(--sec-blue);}
+  .chart-view-row[data-color="green"]{border-left-color:var(--sec-green); background:color-mix(in srgb, var(--sec-green) 9%, var(--surface));}
+  .chart-view-row[data-color="green"] .label{color:var(--sec-green);}
+
+  /* ---------- editing lock + messages ---------- */
+  body.locked #addBtn, body.locked #clearSetsBtn, body.locked #editModeBtn,
+  body.locked #setSearchWrap, body.locked .setsheet-remove{display:none !important;}
+  .lock-error{color:var(--danger); min-height:1.3em; font-size:0.84rem; margin:8px 0 12px;}
+  #passInput{width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:16px;}
+  .notice{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; width:max-content; max-width:calc(100vw - 40px);
+    background:var(--text); color:var(--bg); padding:11px 16px; border-radius:10px; font-size:0.88rem; box-shadow:var(--shadow);}
+
+  [hidden]{display:none !important;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="titleblock">
+      <h1>Drum Chart Library</h1>
+    </div>
+    <button type="button" class="btn" id="lockBtn" hidden>Unlock editing</button>
+  </header>
+
+  <div id="listView">
+    <div class="tabs" id="viewTabs">
+      <button type="button" class="tabbtn" data-view="am">AM Set</button>
+      <button type="button" class="tabbtn" data-view="pm">PM Set</button>
+      <button type="button" class="tabbtn active" data-view="all">All Songs</button>
+      <div class="fontctrl" id="fontCtrl" hidden>
+        <button type="button" class="fontctrl-btn" id="fontDownBtn" title="Smaller text">A−</button>
+        <span class="fontctrl-val" id="fontValLabel">100%</span>
+        <button type="button" class="fontctrl-btn" id="fontUpBtn" title="Larger text">A+</button>
+        <button type="button" class="fontctrl-reset" id="fontResetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div id="tableView">
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search by name or artist…" autocomplete="off">
+        </div>
+        <select id="sortSelect">
+          <option value="name-asc">Name A–Z</option>
+          <option value="name-desc">Name Z–A</option>
+          <option value="am-asc">AM set order (#)</option>
+          <option value="pm-asc">PM set order (#)</option>
+          <option value="bpm-asc">BPM low–high</option>
+          <option value="bpm-desc">BPM high–low</option>
+          <option value="recent">Recently updated</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn" id="clearSetsBtn">Clear sets</button>
+        <button class="btn btn-primary" id="addBtn">+ Add song</button>
+      </div>
+
+      <div class="colToggles" id="colToggles">
+        <span class="ct-label">Columns:</span>
+        <button type="button" class="colbtn active" data-col="artist">Artist</button>
+        <button type="button" class="colbtn active" data-col="bpm">BPM</button>
+        <button type="button" class="colbtn active" data-col="timesig">Time</button>
+        <button type="button" class="colbtn active" data-col="structure">Notation</button>
+        <button type="button" class="colbtn active" data-col="am">AM #</button>
+        <button type="button" class="colbtn active" data-col="pm">PM #</button>
+      </div>
+
+      <div class="tablewrap" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Name</th>
+              <th class="col-artist">Artist</th>
+              <th class="num col-bpm">BPM</th>
+              <th class="num col-timesig">Time</th>
+              <th class="col-structure">Notation</th>
+              <th class="num col-am">AM #</th>
+              <th class="num col-pm">PM #</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="songRows">
+            <tr><td colspan="9" class="empty-state">Loading your song list…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="footer-note">Structure legend — Intro / Ending / Breakdown <span class="chip" data-color="gray">gray</span>, Verses <span class="chip" data-color="red">red</span>, Choruses <span class="chip" data-color="yellow">yellow</span>, Bridge <span class="chip" data-color="purple">purple</span>, Instrumental / Interlude / Post-chorus / Refrain / Vamp <span class="chip" data-color="blue">blue</span>, Tag / Turn <span class="chip" data-color="green">green</span>.</p>
+    </div>
+
+    <div class="setsearch" id="setSearchWrap" hidden>
+      <div class="setsearch-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="setSearchInput" placeholder="Search a song to add to this set…" autocomplete="off">
+      </div>
+      <div class="setsearch-results" id="setSearchResults" hidden></div>
+    </div>
+
+    <div class="setsheet" id="setSheet" hidden></div>
+  </div>
+
+  <div class="panel" id="panel" hidden>
+    <div class="panel-head">
+      <button type="button" class="backbtn" id="panelClose">← All Songs</button>
+      <h2 id="panelTitle">Song</h2>
+      <span style="width:88px;"></span>
+    </div>
+    <div class="panel-body">
+      <div id="viewMode">
+        <div id="viewBody"></div>
+      </div>
+      <div id="editMode" hidden>
+        <div class="detail-grid">
+          <div class="chart-section">
+            <div class="chart-section-head">
+              <h3>Drum notation</h3>
+              <span>What you play, section by section</span>
+            </div>
+            <div id="chartNote"></div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="f-video">Video link (below the chart)</label>
+              <input type="url" id="f-video" placeholder="https://youtube.com/…">
+            </div>
+            <div class="chartrows">
+              <div class="chartrows-head"><span></span><span>Section</span><span>What to play</span><span></span></div>
+              <div id="chartRows"></div>
+            </div>
+            <button type="button" class="btn addrow-btn" id="addRowBtn">+ Add row</button>
+          </div>
+          <div class="edit-meta-col">
+            <div class="field">
+              <label for="f-name">Name</label>
+              <input type="text" id="f-name" placeholder="Song name">
+            </div>
+            <div class="field">
+              <label for="f-artist">Artist</label>
+              <input type="text" id="f-artist" placeholder="Artist / band">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="f-bpm">BPM</label>
+                <input type="number" id="f-bpm" placeholder="e.g. 128">
+              </div>
+              <div class="field">
+                <label for="f-timesig">Time sig</label>
+                <input type="text" id="f-timesig" placeholder="4/4">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="f-am-number">AM Set #</label>
+                <input type="number" step="0.5" id="f-am-number" placeholder="not in AM set">
+              </div>
+              <div class="field">
+                <label for="f-pm-number">PM Set #</label>
+                <input type="number" step="0.5" id="f-pm-number" placeholder="not in PM set">
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-reference">Reference link</label>
+              <input type="url" id="f-reference" placeholder="https://…">
+            </div>
+            <div class="checkrow">
+              <label class="checkfield"><input type="checkbox" id="f-tag"> Tag</label>
+              <label class="checkfield"><input type="checkbox" id="f-track"> Has track</label>
+            </div>
+            <div class="field">
+              <label for="f-structure">Structure shorthand (optional — e.g. "Intro, V1, C, V2, C×2, B×2, C, Tag×2, E")</label>
+              <textarea id="f-structure" placeholder="Intro, V1, C, V2, C, B×2, C, E"></textarea>
+              <div class="preview-chips" id="structurePreview"></div>
+              <button type="button" class="btn" id="buildRowsBtn" style="margin-top:8px; width:100%;">Build sections table from structure</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-foot" id="viewFoot">
+      <span class="status-pill" id="viewStatus"></span>
+      <button class="btn" id="viewCloseBtn">Close</button>
+      <button class="btn btn-primary" id="editModeBtn">Edit</button>
+    </div>
+    <div class="panel-foot" id="editFoot" hidden>
+      <span class="status-pill" id="panelStatus"></span>
+      <button class="danger-text" id="deleteBtn" hidden>Delete</button>
+      <button class="btn" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="clearSetsModal" hidden>
+  <div class="modal-box">
+    <h3>Clear all sets?</h3>
+    <p>This removes every song's AM/PM set assignment and set-order number, so you can build next week's sets from a clean slate. Chart notation, BPM, and everything else stays untouched.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="clearSetsCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-danger" id="clearSetsConfirmBtn">Clear sets</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="lockModal" hidden>
+  <form class="modal-box" id="lockForm">
+    <h3>Unlock editing</h3>
+    <label for="passInput" style="display:block; font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">Passcode</label>
+    <input type="password" id="passInput" autocomplete="current-password">
+    <div class="lock-error" id="lockError" role="alert"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="lockCancelBtn">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="lockSubmitBtn">Unlock</button>
+    </div>
+  </form>
+</div>
+<div class="notice" id="notice" role="status" hidden></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script src="sdk/firebase-app-compat.js"></script>
+<script src="sdk/firebase-auth-compat.js"></script>
+<script src="sdk/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // ---------------- structure legend + parsing ----------------
+  var LEGEND = {
+    intro:{label:'Intro', color:'gray'},
+    breakdown:{label:'Breakdown', color:'gray'},
+    e:{label:'Ending', color:'gray'},
+    v:{label:'Verse', color:'red', numbered:true},
+    c:{label:'Chorus', color:'yellow', numbered:true},
+    tag:{label:'Tag', color:'green'},
+    turn:{label:'Turn', color:'green'},
+    po:{label:'Post-chorus', color:'blue'},
+    pc:{label:'Post-chorus', color:'blue'},
+    inter:{label:'Interlude', color:'blue'},
+    inst:{label:'Instrumental', color:'blue'},
+    vamp:{label:'Vamp', color:'blue'},
+    rf:{label:'Refrain', color:'blue'},
+    b:{label:'Bridge', color:'purple', numbered:true}
+  };
+
+  function parseStructure(raw){
+    if(!raw || !raw.trim()) return [];
+    var tokens = raw.split(',').map(function(t){return t.trim();}).filter(Boolean);
+    var out = [];
+    tokens.forEach(function(tok){
+      var m = tok.match(/^([A-Za-z]+)(\d+)?(?:\s*[×xX]\s*(\d+))?$/);
+      if(!m){ out.push({label:tok, color:'unknown'}); return; }
+      var base = m[1].toLowerCase();
+      var num = m[2];
+      var mult = m[3] ? parseInt(m[3],10) : 1;
+      var def = LEGEND[base];
+      var label = def ? (def.numbered && num ? def.label + ' ' + num : def.label) : tok;
+      var color = def ? def.color : 'unknown';
+      for(var i=0;i<mult;i++){ out.push({label:label, color:color}); }
+    });
+    return out;
+  }
+
+  function chipHtml(item){
+    return '<span class="chip" data-color="'+item.color+'">'+escapeHtml(item.label)+'</span>';
+  }
+
+  var CHART_COLORS = ['gray','red','yellow','purple','blue','green'];
+
+  // Global section-name -> hue mapping (mirrors the Notion import parser's color rules).
+  // Editing a row never sets a hue directly — it's always derived from the section name here.
+  var SECTION_COLOR_MAP = [
+    [['intro','ending','outro','breakdown'], 'gray'],
+    [['verse'], 'red'],
+    [['chorus'], 'yellow'],
+    [['bridge'], 'purple'],
+    [['instrumental','instrmental','interlude','post-chorus','postchorus','refrain','vamp'], 'blue'],
+    [['tag','turn'], 'green']
+  ];
+  function colorForSection(label){
+    var l = String(label || '').toLowerCase();
+    for(var i=0;i<SECTION_COLOR_MAP.length;i++){
+      var keys = SECTION_COLOR_MAP[i][0], color = SECTION_COLOR_MAP[i][1];
+      for(var j=0;j<keys.length;j++){
+        if(l.indexOf(keys[j]) !== -1) return color;
+      }
+    }
+    return 'gray';
+  }
+
+  // A song's real drum-notation rows (the tables copied over from Notion), falling
+  // back to the shorthand Structure string only when no chart rows exist yet.
+  function chartOrStructureChips(song){
+    if(song.chart && Array.isArray(song.chart.rows) && song.chart.rows.length){
+      return song.chart.rows.map(function(r){ return {label:r.text, color:r.color||'unknown'}; });
+    }
+    return parseStructure(song.structure);
+  }
+
+  function hasChart(song){
+    return !!(song.chart && Array.isArray(song.chart.rows) && song.chart.rows.length);
+  }
+
+  function chartVideoUrl(song){
+    if(song.chart && song.chart.videoUrl) return song.chart.videoUrl;
+    return song.reference || null;
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  // ---------------- state ----------------
+  var state = { songs: [], mode: 'loading', editingId: null, isNew: false, chartRows: [], view: 'all', panelSong: null };
+  var db = null;
+  var EDITOR_EMAIL = 'editor@example.com'; // must match the Firestore rules
+  var songsLoaded = false;                 // true once the server's list has arrived
+  var emptyMessage = 'Loading your song list…';
+
+  var noticeTimer = null;
+  function notify(msg){
+    var n = document.getElementById('notice');
+    n.textContent = msg; n.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function(){ n.hidden = true; }, 6000);
+  }
+
+  // Apply several song changes together: either all of them save or none do.
+  function commitUpdates(updates, what){
+    var batch = db.batch();
+    Object.keys(updates).forEach(function(id){ batch.update(db.collection('songs').doc(id), updates[id]); });
+    return batch.commit().catch(function(e){
+      console.error(what + ' failed', e);
+      notify('That change did not save (' + (e && e.code ? e.code : 'unknown') + '). Try again.');
+    });
+  }
+
+  var els = {
+    rows: document.getElementById('songRows'),
+    search: document.getElementById('searchInput'),
+    sort: document.getElementById('sortSelect'),
+    addBtn: document.getElementById('addBtn'),
+    clearSetsBtn: document.getElementById('clearSetsBtn'),
+    clearSetsModal: document.getElementById('clearSetsModal'),
+    clearSetsCancelBtn: document.getElementById('clearSetsCancelBtn'),
+    clearSetsConfirmBtn: document.getElementById('clearSetsConfirmBtn'),
+    listView: document.getElementById('listView'),
+    panel: document.getElementById('panel'),
+    panelTitle: document.getElementById('panelTitle'),
+    panelClose: document.getElementById('panelClose'),
+    cancelBtn: document.getElementById('cancelBtn'),
+    saveBtn: document.getElementById('saveBtn'),
+    deleteBtn: document.getElementById('deleteBtn'),
+    panelStatus: document.getElementById('panelStatus'),
+    fStructure: document.getElementById('f-structure'),
+    structurePreview: document.getElementById('structurePreview'),
+    buildRowsBtn: document.getElementById('buildRowsBtn'),
+    fVideo: document.getElementById('f-video'),
+    chartNote: document.getElementById('chartNote'),
+    chartRows: document.getElementById('chartRows'),
+    addRowBtn: document.getElementById('addRowBtn'),
+    tabs: document.querySelectorAll('#viewTabs .tabbtn'),
+    tableView: document.getElementById('tableView'),
+    setSheet: document.getElementById('setSheet'),
+    fontCtrl: document.getElementById('fontCtrl'),
+    setSearchWrap: document.getElementById('setSearchWrap'),
+    setSearchInput: document.getElementById('setSearchInput'),
+    setSearchResults: document.getElementById('setSearchResults'),
+    fontDownBtn: document.getElementById('fontDownBtn'),
+    fontUpBtn: document.getElementById('fontUpBtn'),
+    fontResetBtn: document.getElementById('fontResetBtn'),
+    fontValLabel: document.getElementById('fontValLabel'),
+    viewMode: document.getElementById('viewMode'),
+    editMode: document.getElementById('editMode'),
+    viewBody: document.getElementById('viewBody'),
+    viewFoot: document.getElementById('viewFoot'),
+    editFoot: document.getElementById('editFoot'),
+    viewStatus: document.getElementById('viewStatus'),
+    viewCloseBtn: document.getElementById('viewCloseBtn'),
+    editModeBtn: document.getElementById('editModeBtn')
+  };
+
+  // ---------------- rendering ----------------
+  function isPending(song){
+    if(!song.syncedAt) return true;
+    if(!song.updatedAt) return false;
+    return new Date(song.updatedAt).getTime() > new Date(song.syncedAt).getTime();
+  }
+
+  // Songs belonging to the active tab (All / AM Set / PM Set), before search & filters.
+  // A song is "in" a set purely by having a Set # for that set — there's no separate flag.
+  function songsInView(){
+    if(state.view === 'am') return state.songs.filter(function(s){return s.amNumber != null;});
+    if(state.view === 'pm') return state.songs.filter(function(s){return s.pmNumber != null;});
+    return state.songs;
+  }
+
+  function renderStats(){
+    // stats header removed; kept as no-op so existing call sites remain valid.
+  }
+
+  function getFiltered(){
+    var q = els.search.value.trim().toLowerCase();
+    var list = songsInView().filter(function(s){
+      if(q){
+        var hay = (s.name+' '+(s.artist||'')).toLowerCase();
+        if(hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    var sort = els.sort.value;
+    list.sort(function(a,b){
+      if(sort === 'name-asc') return a.name.localeCompare(b.name);
+      if(sort === 'name-desc') return b.name.localeCompare(a.name);
+      if(sort === 'bpm-asc') return (a.bpm==null?9999:a.bpm) - (b.bpm==null?9999:b.bpm);
+      if(sort === 'bpm-desc') return (b.bpm==null?-1:b.bpm) - (a.bpm==null?-1:a.bpm);
+      if(sort === 'am-asc') return (a.amNumber==null?9999:a.amNumber) - (b.amNumber==null?9999:b.amNumber);
+      if(sort === 'pm-asc') return (a.pmNumber==null?9999:a.pmNumber) - (b.pmNumber==null?9999:b.pmNumber);
+      if(sort === 'recent') return new Date(b.updatedAt||0) - new Date(a.updatedAt||0);
+      return 0;
+    });
+    return list;
+  }
+
+  function renderRows(){
+    var list = getFiltered();
+    if(!state.songs.length){
+      var canImport = songsLoaded && !document.body.classList.contains('locked');
+      els.rows.innerHTML = '<tr><td colspan="9" class="empty-state">' + escapeHtml(emptyMessage) +
+        (canImport ? '<br><br><button type="button" class="btn btn-primary" id="importBtn">Import songs from backup</button>' : '') + '</td></tr>';
+      return;
+    }
+    if(list.length === 0){
+      els.rows.innerHTML = '<tr><td colspan="9" class="empty-state">No songs match your filters.</td></tr>';
+      return;
+    }
+    els.rows.innerHTML = list.map(function(s){
+      var parsed = chartOrStructureChips(s);
+      var shown = parsed.slice(0,4).map(chipHtml).join('');
+      var extra = parsed.length > 4 ? '<span class="chip" data-color="unknown">+'+(parsed.length-4)+'</span>' : '';
+      var structureCell = parsed.length ? '<div class="structure-preview">'+shown+extra+'</div>' : '<span class="structure-empty">not charted</span>';
+      var pending = isPending(s);
+      var video = chartVideoUrl(s);
+      return '<tr data-id="'+escapeHtml(s.id)+'">'+
+        '<td class="syncdot-cell"><span class="dot '+(pending?'pending':'ok')+'" title="'+(pending?'Pending sync':'Synced')+'"></span></td>'+
+        '<td class="name">'+escapeHtml(s.name || '(untitled)')+'</td>'+
+        '<td class="artist col-artist" data-label="Artist">'+escapeHtml(s.artist||'—')+'</td>'+
+        '<td class="num bpm col-bpm" data-label="BPM">'+(s.bpm!=null?s.bpm:'—')+'</td>'+
+        '<td class="num timesig col-timesig" data-label="Time">'+escapeHtml(s.timeSig||'—')+'</td>'+
+        '<td class="td-structure col-structure" data-label="Notation">'+structureCell+'</td>'+
+        '<td class="num col-am" data-label="AM #">'+(s.amNumber!=null?s.amNumber:'—')+'</td>'+
+        '<td class="num col-pm" data-label="PM #">'+(s.pmNumber!=null?s.pmNumber:'—')+'</td>'+
+        '<td class="refcell">'+(video ? '<a class="refbtn" href="'+escapeHtml(video)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Watch video">▶</a>' : '')+'</td>'+
+        '</tr>';
+    }).join('');
+  }
+
+  function renderAll(){
+    renderStats();
+    var isSetView = (state.view === 'am' || state.view === 'pm');
+    els.tableView.hidden = isSetView;
+    els.setSheet.hidden = !isSetView;
+    els.fontCtrl.hidden = !isSetView;
+    els.setSearchWrap.hidden = !isSetView;
+    if(isSetView && !els.setSearchResults.hidden) renderSetSearchResults();
+    if(isSetView) renderSetSheet();
+    else renderRows();
+  }
+
+  // A set tab is a one-click read-through: every song assigned to that set, in its
+  // set order, with the full drum notation chart shown inline (no clicking into songs).
+  function renderSetSheet(){
+    var field = state.view === 'pm' ? 'pmNumber' : 'amNumber';
+    var list = songsInView().slice().sort(function(a,b){
+      return (a[field]==null?9999:a[field]) - (b[field]==null?9999:b[field]);
+    });
+    if(!list.length){
+      els.setSheet.innerHTML = '<div class="setsheet-empty">No songs assigned to this set yet.</div>';
+      return;
+    }
+    els.setSheet.innerHTML = list.map(function(s){
+      var rows = (s.chart && Array.isArray(s.chart.rows)) ? s.chart.rows : [];
+      var video = chartVideoUrl(s);
+      var meta = [];
+      if(s.artist) meta.push(escapeHtml(s.artist));
+      if(s.bpm != null) meta.push(s.bpm + ' BPM');
+      if(s.timeSig) meta.push(escapeHtml(s.timeSig));
+
+      var body;
+      if(rows.length){
+        body = '<div class="chart-view">' + rows.map(function(r){
+          return '<div class="chart-view-row" data-color="'+escapeHtml(r.color||'unknown')+'">'+
+            '<span class="label">'+escapeHtml(r.text||'')+'</span>'+
+            (r.note ? '<span class="note">'+escapeHtml(r.note)+'</span>' : '') +
+          '</div>';
+        }).join('') + '</div>';
+      } else {
+        var fallback = chartOrStructureChips(s);
+        body = fallback.length
+          ? '<div class="preview-chips" style="margin-bottom:4px;">' + fallback.map(chipHtml).join('') + '</div>'
+          : '<div class="chart-empty">No drum notation charted for this song yet.</div>';
+      }
+      var link = video ? '<a class="chart-video-link" href="'+escapeHtml(video)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ Watch video</a>' : '';
+
+      return '<div class="setsheet-song" data-id="'+escapeHtml(s.id)+'">'+
+          '<div class="setsheet-head">'+
+            '<div class="setsheet-title"><span class="setsheet-num">'+(s[field]!=null?s[field]:'—')+'</span><h3>'+escapeHtml(s.name || '(untitled)')+'</h3></div>'+
+            '<div class="setsheet-meta">'+meta.map(function(m){return '<span>'+m+'</span>';}).join('')+
+              '<button type="button" class="setsheet-remove" data-id="'+escapeHtml(s.id)+'" title="Remove from '+(field==='pmNumber'?'PM':'AM')+' set" aria-label="Remove from '+(field==='pmNumber'?'PM':'AM')+' set">✕</button>'+
+            '</div>'+
+          '</div>'+
+          body +
+          (link ? '<div style="margin-top:10px;">'+link+'</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  // ---------------- panel: drum-notation chart editor ----------------
+  function renderChartRows(){
+    if(!state.chartRows.length){
+      els.chartRows.innerHTML = '<div class="chart-empty">No notation rows yet — add the first section below.</div>';
+      return;
+    }
+    els.chartRows.innerHTML = state.chartRows.map(function(row, i){
+      var isFirst = i === 0, isLast = i === state.chartRows.length - 1;
+      return '<div class="chartrow" data-idx="'+i+'" data-color="'+escapeHtml(row.color||colorForSection(row.text))+'">'+
+        '<div class="rowmove">'+
+          '<button type="button" class="rowmoveup" data-idx="'+i+'" title="Move up"'+(isFirst?' disabled':'')+'>▲</button>'+
+          '<button type="button" class="rowmovedown" data-idx="'+i+'" title="Move down"'+(isLast?' disabled':'')+'>▼</button>'+
+        '</div>'+
+        '<input type="text" class="cr-text" data-idx="'+i+'" placeholder="Section (e.g. Verse 1, Chorus, Bridge)" value="'+escapeHtml(row.text||'')+'">'+
+        '<textarea class="cr-note" data-idx="'+i+'" rows="1" placeholder="">'+escapeHtml(row.note||'')+'</textarea>'+
+        '<button type="button" class="rowdel" data-idx="'+i+'" title="Remove row">✕</button>'+
+      '</div>';
+    }).join('');
+    // auto-fit each notes textarea to its content right after it's in the DOM
+    els.chartRows.querySelectorAll('textarea.cr-note').forEach(autoGrow);
+  }
+
+  function autoGrow(el){
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  function addChartRow(){
+    state.chartRows.push({text:'', color:'gray', note:''});
+    renderChartRows();
+  }
+
+  els.chartRows.addEventListener('input', function(e){
+    var idx = e.target.dataset.idx;
+    if(idx == null) return;
+    var row = state.chartRows[idx];
+    if(!row) return;
+    if(e.target.classList.contains('cr-text')){
+      row.text = e.target.value;
+      row.color = colorForSection(row.text);
+      var wrap = e.target.closest('.chartrow');
+      if(wrap) wrap.dataset.color = row.color;
+    }
+    if(e.target.classList.contains('cr-note')){
+      row.note = e.target.value;
+      autoGrow(e.target);
+    }
+  });
+  els.chartRows.addEventListener('click', function(e){
+    var delBtn = e.target.closest('.rowdel');
+    if(delBtn){
+      var delIdx = parseInt(delBtn.dataset.idx,10);
+      state.chartRows.splice(delIdx,1);
+      renderChartRows();
+      return;
+    }
+    var upBtn = e.target.closest('.rowmoveup');
+    if(upBtn){
+      var upIdx = parseInt(upBtn.dataset.idx,10);
+      if(upIdx > 0){
+        var tmpU = state.chartRows[upIdx-1];
+        state.chartRows[upIdx-1] = state.chartRows[upIdx];
+        state.chartRows[upIdx] = tmpU;
+        renderChartRows();
+      }
+      return;
+    }
+    var downBtn = e.target.closest('.rowmovedown');
+    if(downBtn){
+      var downIdx = parseInt(downBtn.dataset.idx,10);
+      if(downIdx < state.chartRows.length - 1){
+        var tmpD = state.chartRows[downIdx+1];
+        state.chartRows[downIdx+1] = state.chartRows[downIdx];
+        state.chartRows[downIdx] = tmpD;
+        renderChartRows();
+      }
+      return;
+    }
+  });
+  els.addRowBtn.addEventListener('click', addChartRow);
+
+  // ---------------- panel: read-only "Notion-style" view ----------------
+  function renderViewMode(song){
+    var rows = (song.chart && Array.isArray(song.chart.rows)) ? song.chart.rows : [];
+    var video = chartVideoUrl(song);
+    var links = [];
+    if(video) links.push('<a class="chart-video-link" href="'+escapeHtml(video)+'" target="_blank" rel="noopener">▶ Watch video</a>');
+    if(song.reference && song.reference !== video) links.push('<a class="chart-video-link" href="'+escapeHtml(song.reference)+'" target="_blank" rel="noopener">▶ Reference</a>');
+
+    var left = '';
+    if(song.chart && song.chart.note){
+      left += '<div class="chartnote">'+escapeHtml(song.chart.note)+'</div>';
+    }
+    if(rows.length){
+      left += '<div class="chart-view">' + rows.map(function(r){
+        return '<div class="chart-view-row" data-color="'+escapeHtml(r.color||'unknown')+'">'+
+          '<span class="label">'+escapeHtml(r.text||'')+'</span>'+
+          (r.note ? '<span class="note">'+escapeHtml(r.note)+'</span>' : '') +
+        '</div>';
+      }).join('') + '</div>';
+    } else {
+      var fallback = chartOrStructureChips(song);
+      if(fallback.length){
+        left += '<div class="preview-chips" style="margin-bottom:10px;">' + fallback.map(chipHtml).join('') + '</div>';
+      } else {
+        left += '<div class="chart-empty">No drum notation charted for this song yet.</div>';
+      }
+    }
+    if(links.length){
+      left += '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">' + links.join('') + '</div>';
+    }
+
+    var metaRows = [];
+    if(song.artist) metaRows.push(['Artist', escapeHtml(song.artist)]);
+    if(song.bpm != null) metaRows.push(['BPM', song.bpm]);
+    if(song.timeSig) metaRows.push(['Time sig', escapeHtml(song.timeSig)]);
+    if(song.amNumber != null) metaRows.push(['AM Set #', song.amNumber]);
+    if(song.pmNumber != null) metaRows.push(['PM Set #', song.pmNumber]);
+    if(song.tag) metaRows.push(['Tag', 'Yes']);
+    var right = '<div class="side-meta">' + (metaRows.length ? metaRows.map(function(m){
+      return '<div class="row"><span class="k">'+m[0]+'</span><span class="v">'+m[1]+'</span></div>';
+    }).join('') : '<div class="row"><span class="k">No details yet</span></div>') + '</div>';
+
+    els.viewBody.innerHTML = '<div class="detail-grid"><div>'+left+'</div>'+right+'</div>';
+  }
+
+  // ---------------- panel ----------------
+  function showPanel(){
+    els.listView.hidden = true;
+    els.panel.hidden = false;
+    window.scrollTo(0,0);
+  }
+
+  function showView(song){
+    state.panelSong = song;
+    els.panelTitle.textContent = song.name || '(untitled)';
+    renderViewMode(song);
+    els.viewStatus.textContent = song.notionUrl ? 'Linked to Notion' : 'Not yet in Notion';
+    els.viewMode.hidden = false;
+    els.editMode.hidden = true;
+    els.viewFoot.hidden = false;
+    els.editFoot.hidden = true;
+    showPanel();
+  }
+
+  function showEdit(song){
+    state.isNew = !song;
+    state.editingId = song ? song.id : null;
+    els.panelTitle.textContent = song ? 'Edit song' : 'Add song';
+    document.getElementById('f-name').value = song ? song.name || '' : '';
+    document.getElementById('f-artist').value = song ? song.artist || '' : '';
+    document.getElementById('f-bpm').value = song && song.bpm != null ? song.bpm : '';
+    document.getElementById('f-timesig').value = song ? song.timeSig || '' : '';
+    document.getElementById('f-am-number').value = song && song.amNumber != null ? song.amNumber : '';
+    document.getElementById('f-pm-number').value = song && song.pmNumber != null ? song.pmNumber : '';
+    document.getElementById('f-reference').value = song ? song.reference || '' : '';
+    document.getElementById('f-tag').checked = !!(song && song.tag);
+    document.getElementById('f-track').checked = !!(song && song.track);
+    els.fStructure.value = song ? song.structure || '' : '';
+    updateStructurePreview();
+    els.fVideo.value = song && song.chart && song.chart.videoUrl ? song.chart.videoUrl : '';
+    state.chartRows = (song && song.chart && Array.isArray(song.chart.rows)) ? song.chart.rows.map(function(r){return Object.assign({},r);}) : [];
+    renderChartRows();
+    els.chartNote.innerHTML = (song && song.chart && song.chart.note) ? '<div class="chartnote">'+escapeHtml(song.chart.note)+'</div>' : '';
+    els.deleteBtn.hidden = !song;
+    els.panelStatus.textContent = song && song.notionUrl ? 'Linked to Notion' : (song ? 'Not yet in Notion' : '');
+    els.viewMode.hidden = true;
+    els.editMode.hidden = false;
+    els.viewFoot.hidden = true;
+    els.editFoot.hidden = false;
+    showPanel();
+    // textareas were auto-fit while the panel was still hidden (scrollHeight reads 0
+    // for hidden elements), so re-run the fit now that the panel is actually visible.
+    els.chartRows.querySelectorAll('textarea.cr-note').forEach(autoGrow);
+    document.getElementById('f-name').focus({preventScroll:true});
+  }
+
+  // Clicking a song opens the read-only "how it looks in Notion" view; "+ Add song" goes
+  // straight to the edit form since a brand-new song has nothing to view yet.
+  function openPanel(song){
+    if(song) showView(song);
+    else showEdit(null);
+  }
+
+  function closePanel(){
+    els.panel.hidden = true;
+    els.listView.hidden = false;
+    state.panelSong = null;
+  }
+
+  function updateStructurePreview(){
+    var chips = parseStructure(els.fStructure.value).map(chipHtml).join('');
+    els.structurePreview.innerHTML = chips || '<span class="structure-empty">Type a structure to preview the chart</span>';
+  }
+
+  var BUILD_ROWS_LABEL = 'Build sections table from structure';
+
+  // Turns the shorthand structure ("Intro, V1, C, V2, C×2, B×2, C, E") into the
+  // section-by-section notation rows on the left, so the table doesn't have to be
+  // typed out by hand. Reuses each section's existing "what to play" note when the
+  // rebuilt table still has a row with that same section name, in order, so
+  // re-running this after tweaking the structure doesn't wipe notes already written.
+  function buildRowsFromStructure(){
+    var parsed = parseStructure(els.fStructure.value);
+    if(!parsed.length){
+      setSaveStatus('Add a structure shorthand first, then build the table from it.', true);
+      return;
+    }
+    if(state.chartRows.length && els.buildRowsBtn.dataset.armed !== '1'){
+      els.buildRowsBtn.dataset.armed = '1';
+      els.buildRowsBtn.textContent = 'This replaces the table below — click again to confirm';
+      setTimeout(function(){
+        els.buildRowsBtn.dataset.armed = '0';
+        els.buildRowsBtn.textContent = BUILD_ROWS_LABEL;
+      }, 3500);
+      return;
+    }
+    els.buildRowsBtn.dataset.armed = '0';
+    els.buildRowsBtn.textContent = BUILD_ROWS_LABEL;
+
+    var existingNotes = {};
+    state.chartRows.forEach(function(r){
+      var key = (r.text || '').trim().toLowerCase();
+      if(!key) return;
+      (existingNotes[key] = existingNotes[key] || []).push(r.note || '');
+    });
+    state.chartRows = parsed.map(function(item){
+      var key = item.label.toLowerCase();
+      var note = (existingNotes[key] && existingNotes[key].length) ? existingNotes[key].shift() : '';
+      return {text: item.label, color: colorForSection(item.label), note: note};
+    });
+    renderChartRows();
+    setSaveStatus('Built ' + state.chartRows.length + ' section' + (state.chartRows.length===1?'':'s') + ' from the structure.', false);
+  }
+
+  function collectForm(){
+    var amRaw = document.getElementById('f-am-number').value;
+    var pmRaw = document.getElementById('f-pm-number').value;
+    var bpmRaw = document.getElementById('f-bpm').value;
+    var rows = state.chartRows
+      .map(function(r){ var text=(r.text||'').trim(); return {text:text, color:colorForSection(text), note:(r.note||'').trim()}; })
+      .filter(function(r){ return r.text; })
+      .map(function(r){ if(!r.note) delete r.note; return r; });
+    var amParsed = amRaw === '' ? null : parseFloat(amRaw);
+    var pmParsed = pmRaw === '' ? null : parseFloat(pmRaw);
+    var bpmParsed = bpmRaw === '' ? null : parseInt(bpmRaw,10);
+    return {
+      name: document.getElementById('f-name').value.trim(),
+      artist: document.getElementById('f-artist').value.trim(),
+      amNumber: (amParsed == null || isNaN(amParsed)) ? null : amParsed,
+      pmNumber: (pmParsed == null || isNaN(pmParsed)) ? null : pmParsed,
+      bpm: (bpmParsed == null || isNaN(bpmParsed)) ? null : bpmParsed,
+      timeSig: document.getElementById('f-timesig').value.trim(),
+      reference: document.getElementById('f-reference').value.trim(),
+      tag: document.getElementById('f-tag').checked,
+      track: document.getElementById('f-track').checked,
+      structure: els.fStructure.value.trim(),
+      chart: { rows: rows, videoUrl: els.fVideo.value.trim() || null }
+    };
+  }
+
+  function setSaveStatus(msg, isError){
+    els.panelStatus.textContent = msg || '';
+    els.panelStatus.style.color = isError ? 'var(--danger)' : '';
+  }
+
+  // After a successful save, a brand-new song becomes an existing one in place —
+  // the panel stays open on the same form so you can keep editing (and the Delete
+  // button appears, since there's now something to delete).
+  function markSavedInPlace(id){
+    state.isNew = false;
+    state.editingId = id;
+    els.panelTitle.textContent = 'Edit song';
+    els.deleteBtn.hidden = false;
+  }
+
+  function saveSong(){
+    var data = collectForm();
+    if(!data.name){
+      setSaveStatus('Give the song a name first.', true);
+      return;
+    }
+    var now = new Date().toISOString();
+    els.saveBtn.disabled = true;
+    setSaveStatus('Saving…', false);
+    var writePromise;
+    var wasNew = state.isNew;
+    var newId = wasNew ? ('local-' + Math.random().toString(36).slice(2,10) + Date.now().toString(36)) : state.editingId;
+    if(wasNew){
+      writePromise = db.collection('songs').doc(newId).set(Object.assign({}, data, {
+        id:newId, notionUrl:null, origin:'artifact', createdTime:now, updatedAt:now, syncedAt:null
+      }));
+    } else {
+      // Keep chart details the form doesn't show, such as the import note.
+      var current = state.songs.find(function(s){ return s.id === newId; });
+      data.chart = Object.assign({}, current && current.chart, data.chart);
+      writePromise = db.collection('songs').doc(newId).update(Object.assign({}, data, {updatedAt:now}));
+    }
+    var slow = setTimeout(function(){
+      setSaveStatus('Still saving — check the internet and keep this page open.', true);
+    }, 6000);
+    // Wait for the write to actually land before confirming — a rejected write (bad
+    // rules, a stale document, a transient hiccup) used to be swallowed silently
+    // while the panel closed anyway, making it look like Save had done nothing.
+    // The panel itself stays open either way: Save no longer closes it, so you can
+    // keep working on the song (or back out yourself with Cancel/Done).
+    writePromise.then(function(){
+      clearTimeout(slow);
+      els.saveBtn.disabled = false;
+      if(wasNew) markSavedInPlace(newId);
+      setSaveStatus('Saved.', false);
+    }).catch(function(e){
+      clearTimeout(slow);
+      console.error('save failed', e);
+      els.saveBtn.disabled = false;
+      var code = e && e.code ? e.code : 'unknown';
+      setSaveStatus('Save failed (' + code + ') — your edits are still here, try again.', true);
+    });
+  }
+
+  function deleteSong(){
+    if(!state.editingId) return;
+    if(els.deleteBtn.dataset.armed !== '1'){
+      els.deleteBtn.dataset.armed = '1';
+      els.deleteBtn.textContent = 'Confirm delete?';
+      setTimeout(function(){
+        els.deleteBtn.dataset.armed = '0';
+        els.deleteBtn.textContent = 'Delete';
+      }, 3500);
+      return;
+    }
+    db.collection('songs').doc(state.editingId).delete().catch(function(e){ console.error(e); notify('The song was not deleted. Try again.'); });
+    closePanel();
+  }
+
+  // Wipes every song's AM/PM assignment and set-order number so next week's sets can be
+  // built from scratch. Everything else about the song (chart, BPM, etc.) is left alone.
+  function clearAllSets(){
+    var now = new Date().toISOString();
+    var targets = state.songs.filter(function(s){ return s.amNumber != null || s.pmNumber != null; });
+    if(!targets.length) return;
+    var updates = {};
+    targets.forEach(function(s){ updates[s.id] = {amNumber:null, pmNumber:null, updatedAt:now}; });
+    commitUpdates(updates, 'clear sets');
+  }
+
+  function openClearSetsModal(){ els.clearSetsModal.hidden = false; }
+  function closeClearSetsModal(){ els.clearSetsModal.hidden = true; }
+
+  // ---------------- wiring ----------------
+  els.rows.addEventListener('click', function(e){
+    var tr = e.target.closest('tr[data-id]');
+    if(!tr) return;
+    var song = state.songs.find(function(s){return s.id === tr.dataset.id;});
+    if(song) openPanel(song);
+  });
+  els.addBtn.addEventListener('click', function(){ openPanel(null); });
+  els.clearSetsBtn.addEventListener('click', openClearSetsModal);
+  els.clearSetsCancelBtn.addEventListener('click', closeClearSetsModal);
+  els.clearSetsConfirmBtn.addEventListener('click', function(){
+    clearAllSets();
+    closeClearSetsModal();
+  });
+  els.clearSetsModal.addEventListener('click', function(e){
+    if(e.target === els.clearSetsModal) closeClearSetsModal();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !els.clearSetsModal.hidden) closeClearSetsModal();
+  });
+  els.setSheet.addEventListener('click', function(e){
+    var removeBtn = e.target.closest('.setsheet-remove');
+    if(removeBtn){
+      e.stopPropagation();
+      removeSongFromSet(removeBtn.dataset.id);
+      return;
+    }
+    var block = e.target.closest('.setsheet-song');
+    if(!block) return;
+    var song = state.songs.find(function(s){return s.id === block.dataset.id;});
+    if(song) openPanel(song);
+  });
+  els.panelClose.addEventListener('click', closePanel);
+  els.viewCloseBtn.addEventListener('click', closePanel);
+  els.editModeBtn.addEventListener('click', function(){
+    var latest = state.songs.find(function(s){ return s.id === state.panelSong.id; });
+    if(latest) showEdit(latest); else closePanel();
+  });
+  els.cancelBtn.addEventListener('click', function(){
+    // Back out of edit mode: if this was an existing song, return to its read-only view
+    // (nothing was saved); a brand-new, unsaved song just closes the panel.
+    var latest = state.panelSong && state.songs.find(function(s){ return s.id === state.panelSong.id; });
+    if(latest) showView(latest);
+    else closePanel();
+  });
+  els.saveBtn.addEventListener('click', saveSong);
+  els.deleteBtn.addEventListener('click', deleteSong);
+  els.fStructure.addEventListener('input', updateStructurePreview);
+  els.buildRowsBtn.addEventListener('click', buildRowsFromStructure);
+  els.search.addEventListener('input', renderRows);
+  els.sort.addEventListener('change', renderRows);
+
+  // ---------------- column visibility toggles (All Songs tab) ----------------
+  (function(){
+    var STORAGE_KEY = 'drumChartLibrary.hiddenCols';
+    var tableWrap = document.getElementById('tableWrap');
+    var buttons = document.querySelectorAll('#colToggles .colbtn');
+    var hidden = {};
+    try{
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if(saved && typeof saved === 'object') hidden = saved;
+    }catch(e){ hidden = {}; }
+
+    function applyState(){
+      buttons.forEach(function(btn){
+        var col = btn.dataset.col;
+        var isHidden = !!hidden[col];
+        btn.classList.toggle('active', !isHidden);
+        tableWrap.classList.toggle('hide-'+col, isHidden);
+      });
+    }
+
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var col = btn.dataset.col;
+        hidden[col] = !hidden[col];
+        applyState();
+        try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(hidden)); }catch(e){}
+      });
+    });
+
+    applyState();
+  })();
+
+  // ---------------- set sheet text size (AM/PM tabs) ----------------
+  (function(){
+    var STORAGE_KEY = 'drumChartLibrary.setsheetFontScale';
+    var MIN = 0.8, MAX = 1.8, STEP = 0.1;
+    var scale = 1;
+    try{
+      var saved = parseFloat(localStorage.getItem(STORAGE_KEY));
+      if(!isNaN(saved) && saved >= MIN && saved <= MAX) scale = saved;
+    }catch(e){ scale = 1; }
+
+    function apply(){
+      els.setSheet.style.setProperty('--setsheet-fs', scale.toFixed(2));
+      els.fontValLabel.textContent = Math.round(scale * 100) + '%';
+      els.fontDownBtn.disabled = scale <= MIN + 1e-9;
+      els.fontUpBtn.disabled = scale >= MAX - 1e-9;
+      try{ localStorage.setItem(STORAGE_KEY, String(scale)); }catch(e){}
+    }
+
+    els.fontDownBtn.addEventListener('click', function(){
+      scale = Math.max(MIN, Math.round((scale - STEP) * 100) / 100);
+      apply();
+    });
+    els.fontUpBtn.addEventListener('click', function(){
+      scale = Math.min(MAX, Math.round((scale + STEP) * 100) / 100);
+      apply();
+    });
+    els.fontResetBtn.addEventListener('click', function(){
+      scale = 1;
+      apply();
+    });
+
+    apply();
+  })();
+
+  // ---------------- set page: search-to-add (AM/PM tabs) ----------------
+  // Lets you find a song not yet in the current set. Picking one asks which
+  // Set # it should take (defaulting to the next free slot at the end); every
+  // song already at or after that number in THIS set is bumped down by one.
+  // The other set's numbers are never touched.
+  var setAddPendingId = null;
+
+  function setAddNextNumber(field){
+    return songsInView().reduce(function(max, s){
+      return (s[field] != null && s[field] > max) ? s[field] : max;
+    }, 0) + 1;
+  }
+
+  function renderSetSearchResults(){
+    var q = els.setSearchInput.value.trim().toLowerCase();
+    if(!q){
+      els.setSearchResults.hidden = true;
+      els.setSearchResults.innerHTML = '';
+      setAddPendingId = null;
+      return;
+    }
+    var field = state.view === 'pm' ? 'pmNumber' : 'amNumber';
+    var matches = state.songs.filter(function(s){
+      if(s[field] != null) return false; // already in this set
+      var hay = ((s.name||'') + ' ' + (s.artist||'')).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    }).slice(0, 8);
+    if(!matches.length){
+      els.setSearchResults.innerHTML = '<div class="setsearch-empty">No matching songs (or already in this set).</div>';
+      els.setSearchResults.hidden = false;
+      setAddPendingId = null;
+      return;
+    }
+    var nextNum = setAddNextNumber(field);
+    els.setSearchResults.innerHTML = matches.map(function(s){
+      var picking = s.id === setAddPendingId;
+      var nameBlock = '<span><span class="ssi-name">'+escapeHtml(s.name || '(untitled)')+'</span>'+
+          (s.artist ? ' <span class="ssi-artist">'+escapeHtml(s.artist)+'</span>' : '') +
+        '</span>';
+      var rightBlock = picking
+        ? '<span class="setadd-picker">'+
+            '<label for="setaddnum-'+escapeHtml(s.id)+'">Set #</label>'+
+            '<input type="number" min="1" max="'+nextNum+'" value="'+nextNum+'" class="setadd-numinput" id="setaddnum-'+escapeHtml(s.id)+'">'+
+            '<button type="button" class="setadd-confirm">Add</button>'+
+            '<button type="button" class="setadd-cancel">Cancel</button>'+
+          '</span>'
+        : '<span class="ssi-add">+ Add</span>';
+      return '<div class="setsearch-item'+(picking?' picking':'')+'" data-id="'+escapeHtml(s.id)+'">'+nameBlock+rightBlock+'</div>';
+    }).join('');
+    els.setSearchResults.hidden = false;
+    if(setAddPendingId){
+      var inp = els.setSearchResults.querySelector('.setadd-numinput');
+      if(inp){ inp.focus(); inp.select(); }
+    }
+  }
+
+  // Insert songId at `position` in the current set, pushing every song already
+  // at or after that slot down by one. Position is clamped to [1, count+1].
+  function insertSongIntoSet(songId, position){
+    var field = state.view === 'pm' ? 'pmNumber' : 'amNumber';
+    var now = new Date().toISOString();
+    var existing = songsInView().filter(function(s){ return s[field] != null; });
+    var maxNum = existing.reduce(function(max, s){ return s[field] > max ? s[field] : max; }, 0);
+    var pos = parseInt(position, 10);
+    if(isNaN(pos) || pos < 1) pos = 1;
+    if(pos > maxNum + 1) pos = maxNum + 1;
+
+    var updates = {};
+    existing.forEach(function(s){
+      if(s[field] >= pos){
+        var p = {}; p[field] = s[field] + 1; p.updatedAt = now;
+        updates[s.id] = p;
+      }
+    });
+    var newPatch = {}; newPatch[field] = pos; newPatch.updatedAt = now;
+    updates[songId] = newPatch;
+
+    commitUpdates(updates, 'add to set');
+
+    setAddPendingId = null;
+    els.setSearchInput.value = '';
+    els.setSearchResults.hidden = true;
+    els.setSearchResults.innerHTML = '';
+  }
+
+  // Unassign a song from the currently-open set (AM or PM) — just nulls that
+  // set's number field; the song and its other set's number are untouched.
+  // After removal, the remaining songs in THIS set are renumbered 1..n in their
+  // current order, so there are no gaps. The other set's numbers are never touched.
+  function removeSongFromSet(songId){
+    var field = state.view === 'pm' ? 'pmNumber' : 'amNumber';
+    var now = new Date().toISOString();
+    var updates = {}; // id -> patch
+    var removed = {}; removed[field] = null; removed.updatedAt = now;
+    updates[songId] = removed;
+
+    var remaining = state.songs.filter(function(s){ return s[field] != null && s.id !== songId; })
+      .sort(function(a,b){ return a[field] - b[field]; });
+    remaining.forEach(function(s, i){
+      var want = i + 1;
+      if(s[field] !== want){
+        var p = {}; p[field] = want; p.updatedAt = now;
+        updates[s.id] = p;
+      }
+    });
+
+    commitUpdates(updates, 'remove from set');
+  }
+
+  els.setSearchInput.addEventListener('input', function(){
+    setAddPendingId = null;
+    renderSetSearchResults();
+  });
+  els.setSearchInput.addEventListener('focus', function(){
+    if(els.setSearchInput.value.trim()) renderSetSearchResults();
+  });
+  els.setSearchResults.addEventListener('click', function(e){
+    var confirmBtn = e.target.closest('.setadd-confirm');
+    if(confirmBtn){
+      var item = confirmBtn.closest('.setsearch-item');
+      var input = item.querySelector('.setadd-numinput');
+      insertSongIntoSet(item.dataset.id, input ? input.value : null);
+      return;
+    }
+    var cancelBtn = e.target.closest('.setadd-cancel');
+    if(cancelBtn){
+      setAddPendingId = null;
+      renderSetSearchResults();
+      return;
+    }
+    var item = e.target.closest('.setsearch-item');
+    if(!item || item.dataset.id === setAddPendingId) return;
+    setAddPendingId = item.dataset.id;
+    renderSetSearchResults();
+  });
+  els.setSearchResults.addEventListener('keydown', function(e){
+    if(!e.target.classList.contains('setadd-numinput')) return;
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      var item = e.target.closest('.setsearch-item');
+      insertSongIntoSet(item.dataset.id, e.target.value);
+    } else if(e.key === 'Escape'){
+      setAddPendingId = null;
+      renderSetSearchResults();
+    }
+  });
+  document.addEventListener('click', function(e){
+    // Use composedPath (captured at dispatch time) rather than e.target, since our
+    // own click handler above may have already re-rendered and detached e.target
+    // from the document by the time this bubbled listener runs.
+    var path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+    if(path.indexOf(els.setSearchWrap) === -1){
+      els.setSearchResults.hidden = true;
+      setAddPendingId = null;
+    }
+  });
+
+  els.tabs.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.view = btn.dataset.view;
+      els.tabs.forEach(function(b){ b.classList.toggle('active', b === btn); });
+      els.setSearchInput.value = '';
+      els.setSearchResults.hidden = true;
+      setAddPendingId = null;
+      // A set list is naturally read in its own assigned order.
+      if(state.view === 'am') els.sort.value = 'am-asc';
+      else if(state.view === 'pm') els.sort.value = 'pm-asc';
+      else els.sort.value = 'name-asc';
+      renderAll();
+    });
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePanel(); });
+
+  // ---------------- editing lock ----------------
+  var lockBtn = document.getElementById('lockBtn');
+  var lockModal = document.getElementById('lockModal');
+  var passInput = document.getElementById('passInput');
+  var lockError = document.getElementById('lockError');
+  var lockSubmitBtn = document.getElementById('lockSubmitBtn');
+
+  function closeLockModal(){ lockModal.hidden = true; passInput.value = ''; lockError.textContent = ''; }
+
+  function setUnlocked(on){
+    document.body.classList.toggle('locked', !on);
+    lockBtn.textContent = on ? 'Lock editing' : 'Unlock editing';
+    lockBtn.hidden = false;
+    if(!on && !els.panel.hidden && !els.editMode.hidden) closePanel();
+    renderAll();
+  }
+
+  lockBtn.addEventListener('click', function(){
+    if(firebase.auth().currentUser){ firebase.auth().signOut(); return; }
+    lockModal.hidden = false;
+    passInput.focus();
+  });
+  document.getElementById('lockCancelBtn').addEventListener('click', closeLockModal);
+  document.getElementById('lockForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    lockSubmitBtn.disabled = true;
+    lockError.textContent = '';
+    firebase.auth().signInWithEmailAndPassword(EDITOR_EMAIL, passInput.value).then(closeLockModal, function(err){
+      var code = err && err.code;
+      lockError.textContent =
+        code === 'auth/network-request-failed' ? 'No internet connection. Try again once you are online.' :
+        code === 'auth/too-many-requests' ? 'Too many tries. Wait a few minutes, then try again.' :
+        (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials' || code === 'auth/missing-password')
+          ? 'That passcode is not right.' : 'Could not unlock (' + (code || 'unknown') + ').';
+    }).then(function(){ lockSubmitBtn.disabled = false; });
+  });
+
+  // ---------------- one-time import (only offered while the library is empty) ----------------
+  var importFile = document.getElementById('importFile');
+  els.rows.addEventListener('click', function(e){ if(e.target.id === 'importBtn') importFile.click(); });
+  importFile.addEventListener('change', function(){
+    var file = importFile.files[0];
+    importFile.value = '';
+    if(!file || state.songs.length) return;
+    file.text().then(function(text){
+      var songs = JSON.parse(text).songs;
+      if(!Array.isArray(songs) || !songs.length || songs.length > 500 || !songs.every(function(s){ return s.id && s.name; })) throw new Error('not a backup');
+      var batch = db.batch();
+      songs.forEach(function(s){ batch.set(db.collection('songs').doc(s.id), s); });
+      return batch.commit().then(function(){ notify('Imported ' + songs.length + ' songs.'); });
+    }).catch(function(e){
+      console.error('import failed', e);
+      notify('Import failed (' + (e && (e.code || e.message)) + '). Nothing was added.');
+    });
+  });
+
+  // ---------------- data source ----------------
+  function showProblem(msg){ emptyMessage = msg; renderAll(); if(state.songs.length) notify(msg); }
+
+  function boot(){
+    renderAll();
+    var cfg = window.DRUM_CHARTS_CONFIG;
+    if(!window.firebase || !cfg || !cfg.apiKey || !cfg.projectId){
+      showProblem('Not connected yet: fill in config.js with your Firebase details, then upload the site again.');
+      return;
+    }
+    firebase.initializeApp(cfg);
+    db = firebase.firestore();
+    firebase.auth().onAuthStateChanged(function(user){ setUnlocked(!!user); });
+    db.collection('songs').onSnapshot(function(snap){
+      if(!snap.metadata.fromCache) songsLoaded = true;
+      state.songs = snap.docs.map(function(d){ return Object.assign({}, d.data(), {id:d.id}); });
+      emptyMessage = songsLoaded ? 'No songs yet.' : 'Can’t reach your songs. Check the internet connection.';
+      renderAll();
+    }, function(err){
+      console.error('songs snapshot error', err);
+      showProblem('Could not load your songs (' + (err.code || 'unknown') + '). Reload the page to try again.');
+    });
+  }
+
+  boot();
+})();
+</script>
+
+</body></html>
