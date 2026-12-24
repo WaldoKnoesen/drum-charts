@@ -64,7 +64,24 @@ function serve() {
   await page.evaluate(s => { const b = testDb.batch(); s.forEach(d => b.set(testDb.collection('songs').doc(d.id), d)); b.commit(); }, SONGS);
   await count(5);
 
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const before = await paper();
+  await page.click('#settingsBtn');
+  check('the drum opens settings', await page.isVisible('#settingsView') && !await page.isVisible('#listView'));
+  await page.click('[data-scheme=black]');
+  check('a colour scheme changes the page', before !== 'rgb(0, 0, 0)' && await paper() === 'rgb(0, 0, 0)', await paper());
+  await page.reload(); await count(5);
+  check('the colour scheme is remembered', await paper() === 'rgb(0, 0, 0)' && await page.getAttribute('[data-scheme=black]', 'aria-pressed') === 'true');
+  await page.click('#settingsBtn'); await page.click('[data-scheme=""]');
+  check('match device goes back', await paper() === before, await paper());
+  await page.click('#settingsBtn');
+  check('the drum closes settings again', !await page.isVisible('#settingsView') && await page.isVisible('#listView'));
+  await page.click('tr[data-id=s0]'); await page.click('#settingsBtn'); await page.click('#settingsBack');
+  check('settings goes back to the song it was opened from', await page.isVisible('#viewMode') && !await page.isVisible('#listView'));
+  await page.click('#settingsBtn');
+
   await page.click('[data-view=am]');
+  check('a set button leaves settings', !await page.isVisible('#settingsView') && await page.isVisible('#setSheet') && !await page.isVisible('#panel'));
   await page.click('.setsheet-song:nth-child(2) .setsheet-remove'); await page.waitForTimeout(300);
   check('remove closes the gap', await order() === '1Alpha 2Charlie 3Delta', await order());
   check('other set untouched', (await song('s1')).pmNumber === 1);

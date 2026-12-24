@@ -43,6 +43,8 @@ A single-page app for a church drummer: a song library with section-by-section d
 - Buttons are at least 44px tall, and form text is at least 16px so iPads and phones don't zoom in when typing.
 - The remove button is just an X. The notation boxes have no placeholder text.
 - The header is one row: drum logo, AM / PM / All Songs, lock icon. No title text on screen.
+- Tapping the drum logo opens Settings; tapping it again, or the back button, returns to the same place. Settings holds the colour schemes. It works without logging in.
+- Colour schemes are kept per device. "Match device" is the default and follows the light or dark setting. A section keeps its colour family in every scheme (verse red, chorus yellow, and so on).
 - The lock switches editing on and off. It asks for the passcode only if this device is not logged in. Logging out is a separate button at the bottom of All Songs.
 - The header buttons are hidden while a song is being edited, so a stray tap can't lose the edits.
 - No Claude login anywhere.

@@ -1,9 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Drum Chart Library</title><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="Drum Charts"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
+<html lang="en"><head><meta charset="utf-8"><title>Drum Chart Library</title><meta name="robots" content="noindex"><meta name="theme-color" content="#faf8f3"><meta name="apple-mobile-web-app-title" content="Drum Charts"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
+<script>
+  // Runs before anything is drawn, so the page never flashes in the wrong colours.
+  try{ var scheme = localStorage.getItem('drumChartLibrary.scheme'); if(scheme) document.documentElement.setAttribute('data-theme', scheme); }catch(e){}
+</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
-  :root{
+  /* Each scheme is a data-theme name. On the page's root it colours the whole app; on a button in the
+     chooser it colours just that button. Without one, the app follows the device's light or dark setting. */
+  :root, [data-theme="light"], [data-theme="white"], [data-theme="rose"]{
     --bg:#faf8f3;
     --surface:#ffffff;
     --surface-2:#f2eee3;
@@ -29,7 +35,8 @@
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
+    :root:not([data-theme]){
+      color-scheme:dark;
       --bg:#151210;
       --surface:#1e1a16;
       --surface-2:#262019;
@@ -51,7 +58,8 @@
       --shadow: 0 12px 32px -12px rgba(0,0,0,0.6);
     }
   }
-  :root[data-theme="dark"]{
+  [data-theme="dark"], [data-theme="black"], [data-theme="midnight"], [data-theme="forest"]{
+    color-scheme:dark;
     --bg:#151210;
     --surface:#1e1a16;
     --surface-2:#262019;
@@ -71,6 +79,32 @@
     --sec-blue:#45b6ff;
     --sec-green:#4fd17c;
     --shadow: 0 12px 32px -12px rgba(0,0,0,0.6);
+  }
+  /* The other schemes change the page around the sections. The section colours stay the light or dark set above. */
+  /* Bright white: the most contrast in daylight */
+  [data-theme="white"]{
+    --bg:#ffffff; --surface:#ffffff; --surface-2:#f1f3f6; --surface-3:#e3e7ec; --border:#c9d0d9; --text:#0b0d10; --text-muted:#4d5662; --text-faint:#6e7884;
+    --accent:#0b57d0; --accent-ink:#ffffff; --accent-soft:#dfeafc; --danger:#b3261e; --sec-gray:#565f6b;
+  }
+  /* Soft rose */
+  [data-theme="rose"]{
+    --bg:#fbf3f4; --surface:#ffffff; --surface-2:#f6e6e9; --surface-3:#eed5da; --border:#e3c5cb; --text:#2a171b; --text-muted:#7a5860; --text-faint:#a3838a;
+    --accent:#a82a57; --accent-ink:#ffffff; --accent-soft:#f8dde5; --danger:#b3261e; --sec-gray:#6f5c60;
+  }
+  /* Stage black: the least light from the screen */
+  [data-theme="black"]{
+    --bg:#000000; --surface:#0c0c0d; --surface-2:#17171a; --surface-3:#242428; --border:#3a3a40; --text:#ffffff; --text-muted:#b9b9c0; --text-faint:#85858e;
+    --accent:#ffb020; --accent-ink:#1a1100; --accent-soft:#33240a; --danger:#ff7a70; --sec-gray:#c2c2c8;
+  }
+  /* Midnight blue */
+  [data-theme="midnight"]{
+    --bg:#0b1220; --surface:#121c2e; --surface-2:#1a2740; --surface-3:#243452; --border:#2e4063; --text:#e8eef9; --text-muted:#a3b2cc; --text-faint:#71819d;
+    --accent:#4fd0e0; --accent-ink:#06181c; --accent-soft:#123540; --danger:#ff8078; --sec-gray:#b4bfd1;
+  }
+  /* Forest green */
+  [data-theme="forest"]{
+    --bg:#0d1511; --surface:#14201a; --surface-2:#1c2c24; --surface-3:#283c32; --border:#32493d; --text:#e9f2ea; --text-muted:#a5b8aa; --text-faint:#73877a;
+    --accent:#e3c25a; --accent-ink:#1b1503; --accent-soft:#38321a; --danger:#f0817a; --sec-gray:#b5c0b7;
   }
 
   *{box-sizing:border-box;}
@@ -97,7 +131,9 @@
   }
   /* The name is still there for screen readers; on screen the logo stands in for it. */
   header.top h1{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
-  .logo{display:block; width:46px; height:46px; border-radius:10px; flex:none;}
+  .logo{display:block; width:46px; height:46px; padding:0; border:none; background:none; border-radius:10px; flex:none; cursor:pointer;}
+  .logo img{display:block; width:100%; height:100%; border-radius:inherit;}
+  .logo[aria-expanded="true"]{outline:3px solid var(--accent); outline-offset:1px;}
   .lockbtn{
     display:grid; place-items:center; flex:none; width:46px; height:46px; padding:0; cursor:pointer;
     border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text-muted);
@@ -350,6 +386,27 @@
     color:var(--ink); background:var(--fill);
   }
 
+  /* ---------- settings: lies over the page it was opened from, which stays as it was ---------- */
+  body.in-settings #listView, body.in-settings #panel{display:none;}
+  body.in-settings .tabbtn.active{background:var(--surface); border-color:var(--border); color:var(--text-muted);}
+  .settings h3{font-family:'IBM Plex Sans',sans-serif; font-size:1rem; font-weight:600;}
+  .settings p{margin:2px 0 10px; font-size:0.9rem; color:var(--text-muted);}
+
+  /* ---------- colour scheme chooser ---------- */
+  .schemes{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px;}
+  .schemebtn{
+    display:flex; flex-direction:column; justify-content:space-between; gap:8px; min-height:72px; padding:10px 12px; text-align:left; cursor:pointer;
+    font-family:inherit; font-size:0.9rem; font-weight:600; line-height:1.2; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:10px;
+  }
+  .schemebtn[aria-pressed="true"]{outline:3px solid var(--accent); outline-offset:-1px;}
+  .swatches{display:flex; gap:4px;}
+  .swatches i{flex:1; height:16px; border-radius:4px; background:var(--fill);}
+  .swatches i.accent{background:var(--accent);}
+  .halves{display:flex; border:1px solid var(--border); border-radius:6px; overflow:hidden;}
+  .halves .swatches{flex:1; padding:4px; background:var(--bg);}
+  .halves .swatches i{height:14px;}
+  @media (max-width: 700px){ .schemes{grid-template-columns:repeat(2, minmax(0,1fr));} }
+
   /* ---------- chart (drum notation) ---------- */
   .chartnote{font-size:0.78rem; color:var(--text-muted); background:var(--surface); border:1px dashed var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;}
   .chartrows{border:1px solid var(--border); border-radius:10px; overflow:hidden;}
@@ -600,7 +657,7 @@
 <div class="wrap">
   <header class="top">
     <h1>Drum Chart Library</h1>
-    <img class="logo" src="icon.png" alt="" width="46" height="46">
+    <button type="button" class="logo" id="settingsBtn" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settingsView"><img src="icon.png" alt="" width="46" height="46"></button>
     <div class="tabs" id="viewTabs">
       <button type="button" class="tabbtn" data-view="am">AM Set</button>
       <button type="button" class="tabbtn" data-view="pm">PM Set</button>
@@ -615,6 +672,18 @@
     </button>
     <span class="syncstate" id="syncState" role="status" hidden></span>
   </header>
+
+  <div id="settingsView" hidden>
+    <div class="panel-head">
+      <button type="button" class="backbtn" id="settingsBack"></button>
+      <h2>Settings</h2>
+    </div>
+    <section class="settings" aria-labelledby="schemesTitle">
+      <h3 id="schemesTitle">Colour scheme</h3>
+      <p>Only changes this device.</p>
+      <div class="schemes" id="schemes"></div>
+    </section>
+  </div>
 
   <div id="listView">
     <div class="stickybar setbar" id="fontCtrl" hidden>
@@ -1140,7 +1209,7 @@
   var jumpedTo = null; // the song just tapped, until the page is scrolled by hand
 
   function markCurrentSong(){
-    if(els.setSheet.hidden || els.listView.hidden) return;
+    if(els.setSheet.hidden || els.listView.hidden || !settingsView.hidden) return;
     var songs = Array.prototype.slice.call(els.setSheet.querySelectorAll('.setsheet-song'));
     if(!songs.length) return;
     var line = els.fontCtrl.getBoundingClientRect().bottom + 90;
@@ -1981,6 +2050,63 @@
     applyState();
   })();
 
+  // ---------------- settings page (the drum in the header) ----------------
+  var settingsBtn = document.getElementById('settingsBtn'), settingsView = document.getElementById('settingsView');
+  var settingsScroll = 0; // where the page underneath was
+
+  function showSettings(on){
+    if(on !== settingsView.hidden) return;
+    if(on){
+      settingsScroll = window.scrollY;
+      document.getElementById('settingsBack').textContent = '← ' + (!els.panel.hidden ? 'Back to the song' : state.view === 'am' ? 'AM Set' : state.view === 'pm' ? 'PM Set' : 'All Songs');
+    }
+    settingsView.hidden = !on;
+    document.body.classList.toggle('in-settings', on);
+    settingsBtn.setAttribute('aria-expanded', String(on));
+    window.scrollTo(0, on ? 0 : settingsScroll);
+    if(!on) markCurrentSong();
+  }
+  settingsBtn.addEventListener('click', function(){ showSettings(settingsView.hidden); });
+  document.getElementById('settingsBack').addEventListener('click', function(){ showSettings(false); });
+
+  // ---------------- colour scheme (kept on this device) ----------------
+  (function(){
+    var STORAGE_KEY = 'drumChartLibrary.scheme';   // also read at the top of the page
+    // Names match the data-theme colours in the CSS. '' follows the device's light or dark setting.
+    var SCHEMES = [['','Match device'], ['light','Warm light'], ['white','Bright white'], ['rose','Soft rose'],
+                   ['dark','Warm dark'], ['black','Stage black'], ['midnight','Midnight blue'], ['forest','Forest green']];
+    var root = document.documentElement, box = document.getElementById('schemes');
+    var known = function(id){ return SCHEMES.some(function(s){ return s[0] === id; }); };
+    var swatches = function(colors, theme){
+      return '<span class="swatches"' + (theme ? ' data-theme="' + theme + '"' : '') + ' aria-hidden="true"><i class="accent"></i>' +
+        colors.map(function(c){ return '<i data-color="' + c + '"></i>'; }).join('') + '</span>';
+    };
+    box.innerHTML = SCHEMES.map(function(s){
+      return '<button type="button" class="schemebtn" data-scheme="' + s[0] + '"' + (s[0] ? ' data-theme="' + s[0] + '"' : '') + '>' + s[1] +
+        (s[0] ? swatches(['red','yellow','purple','blue','green'])
+              : '<span class="halves">' + swatches(['red','yellow'], 'light') + swatches(['red','yellow'], 'dark') + '</span>') + '</button>';
+    }).join('');
+
+    function apply(id){
+      if(id) root.setAttribute('data-theme', id); else root.removeAttribute('data-theme');
+      box.querySelectorAll('.schemebtn').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.scheme === id)); });
+      tintBar();
+    }
+    // The strip behind the clock and battery takes the page colour.
+    function tintBar(){
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+    }
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('.schemebtn'); if(!b) return;
+      apply(b.dataset.scheme);
+      try{ localStorage.setItem(STORAGE_KEY, b.dataset.scheme); }catch(err){}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tintBar);
+
+    var saved = root.getAttribute('data-theme') || '';
+    apply(known(saved) ? saved : '');
+  })();
+
   // ---------------- set sheet text size (AM/PM tabs) ----------------
   (function(){
     var STORAGE_KEY = 'drumChartLibrary.setsheetFontScale';
@@ -2174,6 +2300,7 @@
 
   els.tabs.forEach(function(btn){
     btn.addEventListener('click', function(){
+      showSettings(false);
       if(!els.panel.hidden){ closePanel(); window.scrollTo(0,0); } // tapped from a song page
       state.view = btn.dataset.view;
       els.tabs.forEach(function(b){ b.classList.toggle('active', b === btn); });
