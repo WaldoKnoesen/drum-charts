@@ -16,12 +16,15 @@
     --accent-ink:#fffaf5;
     --accent-soft:#f4e2d4;
     --danger:#b23b3b;
-    --sec-gray:#7d7562;
-    --sec-red:#b8483f;
-    --sec-yellow:#b3821f;
-    --sec-purple:#7657a8;
-    --sec-blue:#3a7ca5;
-    --sec-green:#4f8c58;
+    --sec-gray:#6b6455;
+    --sec-red:#c62f26;
+    --sec-yellow:#946800;
+    /* As text, yellow must be dark to be readable on white; as a filled block it can be a real yellow. */
+    --fill-yellow:#f7bf26;
+    --ink-yellow:#221e17;
+    --sec-purple:#6d3fc0;
+    --sec-blue:#0f6fae;
+    --sec-green:#1f7a3a;
     --shadow: 0 12px 32px -12px rgba(40,30,10,0.28);
     color-scheme: light;
   }
@@ -39,12 +42,12 @@
       --accent-ink:#1a1109;
       --accent-soft:#3d2717;
       --danger:#e0716a;
-      --sec-gray:#a39a84;
-      --sec-red:#d97b71;
-      --sec-yellow:#d6ab4c;
-      --sec-purple:#a58ad4;
-      --sec-blue:#6fb1dc;
-      --sec-green:#7fbb85;
+      --sec-gray:#b9b2a4;
+      --sec-red:#ff6f61;
+      --sec-yellow:#ffcb3d; --fill-yellow:#ffcb3d; --ink-yellow:#1e1a16;
+      --sec-purple:#b78cff;
+      --sec-blue:#45b6ff;
+      --sec-green:#4fd17c;
       --shadow: 0 12px 32px -12px rgba(0,0,0,0.6);
     }
   }
@@ -61,12 +64,12 @@
     --accent-ink:#1a1109;
     --accent-soft:#3d2717;
     --danger:#e0716a;
-    --sec-gray:#a39a84;
-    --sec-red:#d97b71;
-    --sec-yellow:#d6ab4c;
-    --sec-purple:#a58ad4;
-    --sec-blue:#6fb1dc;
-    --sec-green:#7fbb85;
+    --sec-gray:#b9b2a4;
+    --sec-red:#ff6f61;
+    --sec-yellow:#ffcb3d; --fill-yellow:#ffcb3d; --ink-yellow:#1e1a16;
+    --sec-purple:#b78cff;
+    --sec-blue:#45b6ff;
+    --sec-green:#4fd17c;
     --shadow: 0 12px 32px -12px rgba(0,0,0,0.6);
   }
 
@@ -201,12 +204,12 @@
     display:inline-flex; align-items:center; font-size:0.72rem; font-weight:500;
     padding:3px 9px; border-radius:100px; white-space:nowrap; line-height:1.3;
   }
-  .chip[data-color="gray"]{background:color-mix(in srgb, var(--sec-gray) 16%, var(--surface)); color:var(--sec-gray); border:1px solid color-mix(in srgb, var(--sec-gray) 30%, var(--surface));}
-  .chip[data-color="red"]{background:color-mix(in srgb, var(--sec-red) 16%, var(--surface)); color:var(--sec-red); border:1px solid color-mix(in srgb, var(--sec-red) 30%, var(--surface));}
-  .chip[data-color="yellow"]{background:color-mix(in srgb, var(--sec-yellow) 20%, var(--surface)); color:var(--sec-yellow); border:1px solid color-mix(in srgb, var(--sec-yellow) 34%, var(--surface));}
-  .chip[data-color="purple"]{background:color-mix(in srgb, var(--sec-purple) 16%, var(--surface)); color:var(--sec-purple); border:1px solid color-mix(in srgb, var(--sec-purple) 30%, var(--surface));}
-  .chip[data-color="blue"]{background:color-mix(in srgb, var(--sec-blue) 16%, var(--surface)); color:var(--sec-blue); border:1px solid color-mix(in srgb, var(--sec-blue) 30%, var(--surface));}
-  .chip[data-color="green"]{background:color-mix(in srgb, var(--sec-green) 16%, var(--surface)); color:var(--sec-green); border:1px solid color-mix(in srgb, var(--sec-green) 30%, var(--surface));}
+  .chip[data-color="gray"]{background:color-mix(in srgb, var(--sec-gray) 24%, var(--surface)); color:var(--sec-gray); border:1px solid color-mix(in srgb, var(--sec-gray) 50%, var(--surface));}
+  .chip[data-color="red"]{background:color-mix(in srgb, var(--sec-red) 24%, var(--surface)); color:var(--sec-red); border:1px solid color-mix(in srgb, var(--sec-red) 50%, var(--surface));}
+  .chip[data-color="yellow"]{background:color-mix(in srgb, var(--sec-yellow) 24%, var(--surface)); color:var(--sec-yellow); border:1px solid color-mix(in srgb, var(--sec-yellow) 50%, var(--surface));}
+  .chip[data-color="purple"]{background:color-mix(in srgb, var(--sec-purple) 24%, var(--surface)); color:var(--sec-purple); border:1px solid color-mix(in srgb, var(--sec-purple) 50%, var(--surface));}
+  .chip[data-color="blue"]{background:color-mix(in srgb, var(--sec-blue) 24%, var(--surface)); color:var(--sec-blue); border:1px solid color-mix(in srgb, var(--sec-blue) 50%, var(--surface));}
+  .chip[data-color="green"]{background:color-mix(in srgb, var(--sec-green) 24%, var(--surface)); color:var(--sec-green); border:1px solid color-mix(in srgb, var(--sec-green) 50%, var(--surface));}
   .chip[data-color="unknown"]{background:transparent; color:var(--text-faint); border:1px dashed var(--border);}
 
   .empty-state{padding:60px 20px; text-align:center; color:var(--text-muted);}
@@ -338,69 +341,82 @@
   .modal-box p{font-size:0.86rem; color:var(--text-muted); line-height:1.5; margin-bottom:18px;}
   .modal-actions{display:flex; justify-content:flex-end; gap:10px;}
 
-  .legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
-  .footer-note{margin-top:22px; font-size:0.8rem; color:var(--text-faint); max-width:70ch;}
+  .legend{margin:26px 0 20px;}
+  .legend h2{font-family:'IBM Plex Sans',sans-serif; font-size:1rem; font-weight:600; margin-bottom:8px;}
+  .legend ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px;}
+  .legend li{
+    display:flex; align-items:center;
+    border-radius:8px; padding:8px 12px; font-size:0.9rem; font-weight:600; line-height:1.35;
+    color:var(--ink); background:var(--fill);
+  }
 
   /* ---------- chart (drum notation) ---------- */
   .chartnote{font-size:0.78rem; color:var(--text-muted); background:var(--surface); border:1px dashed var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;}
   .chartrows{border:1px solid var(--border); border-radius:10px; overflow:hidden;}
-  /* Looks like the finished chart. The row being worked on gets a frame, and its own buttons in the Sections step. */
+  /* One section colour, for anything drawn in it. */
+  [data-color]{--c:var(--sec-gray); --fill:var(--c); --ink:var(--surface);}
+  [data-color="red"]{--c:var(--sec-red);}
+  [data-color="yellow"]{--c:var(--sec-yellow); --fill:var(--fill-yellow); --ink:var(--ink-yellow);}
+  [data-color="purple"]{--c:var(--sec-purple);}
+  [data-color="blue"]{--c:var(--sec-blue);}
+  [data-color="green"]{--c:var(--sec-green);}
+
+  /* What to play: looks like the finished chart. The row being worked on gets a frame. */
   .chartrow{
-    --c:var(--sec-gray);
     display:grid; grid-template-columns:150px minmax(0,1fr); gap:0 8px; align-items:center;
     background:color-mix(in srgb, var(--c) 9%, var(--surface)); border-bottom:1px solid var(--border); border-left:4px solid var(--c);
-    padding:3px 6px; scroll-margin:76px 0 135px;
+    padding:3px 6px; scroll-margin:76px 0 20px;
   }
   .chartrow:last-child{border-bottom:none;}
-  .chartrow[data-color="red"]{--c:var(--sec-red);}
-  .chartrow[data-color="yellow"]{--c:var(--sec-yellow);}
-  .chartrow[data-color="purple"]{--c:var(--sec-purple);}
-  .chartrow[data-color="blue"]{--c:var(--sec-blue);}
-  .chartrow[data-color="green"]{--c:var(--sec-green);}
-  .chartrow input, .chartrow textarea{
+  .chartrow textarea{
     font-family:inherit; font-size:16px; border-radius:7px; border:1px solid transparent;
     background:transparent; color:var(--text); padding:8px; width:100%; min-height:40px;
   }
-  .chartrow input{font-weight:600; color:var(--c); text-overflow:ellipsis;}
   .chartrow textarea.cr-note{resize:none; overflow:hidden; line-height:1.35; display:block;}
   .cr-label{align-self:stretch; display:flex; align-items:center; min-width:0; padding:8px; font-weight:600; color:var(--c); overflow-wrap:anywhere;}
-  .cr-peek{min-width:0; padding:0 8px; font-size:0.9rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  /* The first tap picks the section, so moving one doesn't bring up the keyboard. */
-  .chartrow:not(.active) .cr-text{pointer-events:none;}
   .chartrow.active{background:color-mix(in srgb, var(--c) 18%, var(--surface)); padding-block:8px;}
-  .chartrow.active input, .chartrow.active textarea{border-color:color-mix(in srgb, var(--c) 45%, var(--border)); background:var(--surface);}
-  .chartrow.needs-name input{border-color:var(--danger);}
-  .rowtools{display:none; grid-column:1 / -1; gap:6px; padding-top:8px;}
-  .chartrow.active .rowtools{display:flex;}
-  .rowtools button{
-    flex:1 1 0; min-height:44px; padding:0 6px; font-family:inherit; font-size:0.9rem; font-weight:500; cursor:pointer;
-    border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text);
+  .chartrow.active textarea{border-color:color-mix(in srgb, var(--c) 45%, var(--border)); background:var(--surface);}
+
+  /* Sections: the sequence runs across the top, the choices to tap are underneath. */
+  .seqhead{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; margin-top:-8px;}
+  .seqhead h3{min-width:0; line-height:1.2; font-family:'IBM Plex Sans',sans-serif; font-size:1rem; font-weight:600;}
+  .seqhead > div{flex:none; display:flex;}
+  .seqhead button[aria-pressed="true"]{text-decoration:underline; text-underline-offset:4px;}
+  .seqhead button{min-width:44px; min-height:44px; padding:0 8px; margin-right:-8px; font:inherit; font-size:0.9rem; font-weight:600; color:var(--accent); background:none; border:none; cursor:pointer;}
+  .palette button{
+    min-height:44px; padding:4px 10px; font-family:inherit; font-size:0.95rem; font-weight:600; line-height:1.15; cursor:pointer; touch-action:manipulation;
+    border:none; border-radius:8px; color:var(--ink); background:var(--fill);
   }
-  .rowtools button:disabled{opacity:0.35; cursor:default;}
-  .rowtools .rowdel{color:var(--danger);}
-  .addbar{
-    position:sticky; bottom:0; z-index:4; background:var(--bg); margin-inline:calc(var(--gutter) * -1);
-    padding:8px var(--gutter) calc(8px + env(safe-area-inset-bottom,0px)); border-bottom:1px solid var(--border);
+  /* Buttons are as wide as their text, so as many as possible fit on a line. */
+  .palette{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;}
+  .palette > div{display:flex; flex-wrap:wrap; gap:2px;}
+  .palette button{min-width:40px; padding-inline:12px;}
+  .palette button:active{opacity:0.6;}
+  .palette .plain{color:var(--text); background:none; border:1px dashed var(--text-muted);}
+  /* As tall as the sequence, until the choices below would leave the screen; then it scrolls inside. */
+  .seq{
+    display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; padding:6px; min-height:58px; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    max-height:50vh; max-height:max(112px, calc(100dvh - 350px));
+    border:1px solid var(--border); border-radius:12px; background:var(--surface);
   }
-  .addbar-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
-  .addbar-label{display:flex; align-items:center; gap:4px; min-width:0; font-size:0.88rem; color:var(--text-muted);}
-  .addbar-label span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .addbar-top .btn{flex:none;}
-  .addbar-label button{
-    min-height:44px; padding:0 8px; font:inherit; font-weight:600; color:var(--accent); background:none; border:none; cursor:pointer;
+  .seqrow{display:flex; max-width:100%; min-height:44px; border-radius:8px; color:var(--ink); background:var(--fill); overflow:hidden; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+  .seqrow button{border:none; background:none; color:inherit; font-family:inherit; cursor:pointer; touch-action:manipulation;}
+  .seqname{min-width:0; padding:4px 0 4px 12px; font-size:0.95rem; font-weight:600; line-height:1.15; text-align:left; overflow-wrap:anywhere;}
+  .seqdel{flex:none; width:44px; display:grid; place-items:center;}
+  .seqdel svg{width:18px; height:18px;}
+  .seqrow.chosen{outline:3px solid var(--text); outline-offset:-3px;}
+  .seqrow.unnamed{color:var(--text); background:none; border:1px dashed var(--text-muted);}
+  .seqrow.dragging{opacity:0.75; outline:3px solid var(--text); outline-offset:-3px;}
+  .seqrow input{
+    width:170px; min-width:0; min-height:40px; margin:2px 0 2px 2px; padding:0 7px; font-family:inherit; font-size:16px; font-weight:600;
+    color:var(--text); background:var(--surface); border:none; border-radius:6px; -webkit-user-select:text; user-select:text;
   }
-  .addbar-row{display:flex; gap:6px; margin-top:8px;}
-  .addchips{flex:1 1 0; min-width:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
-  .addchips::-webkit-scrollbar{display:none;}
-  .addchip{
-    --c:var(--sec-gray); flex:0 0 auto; min-height:44px; padding:0 13px; font-family:inherit; font-size:0.92rem; font-weight:600; cursor:pointer;
-    border-radius:10px; color:var(--c); background:color-mix(in srgb, var(--c) 14%, var(--surface)); border:1px solid color-mix(in srgb, var(--c) 34%, var(--surface));
-  }
-  .addchip[data-color="red"]{--c:var(--sec-red);}
-  .addchip[data-color="yellow"]{--c:var(--sec-yellow);}
-  .addchip[data-color="purple"]{--c:var(--sec-purple);}
-  .addchip[data-color="blue"]{--c:var(--sec-blue);}
-  .addchip[data-color="green"]{--c:var(--sec-green);}
+  .seqrow.needs-name{outline:3px solid var(--danger); outline-offset:-3px;}
+  .seqhint{margin-top:6px; font-size:0.84rem; color:var(--text-muted);}
+  /* Marks where the next section will go. */
+  /* It lies in the gap between two sections and takes no room, so choosing a section moves nothing. */
+  .seqcaret{flex:none; width:4px; height:44px; margin-inline:-5px; border-radius:2px; background:var(--accent);}
+  .seqempty{color:var(--text-muted); font-size:0.95rem; line-height:1.4; padding:6px 4px;}
   body:not(.locked) #viewBody .chart-view-row{cursor:pointer;}
   @media (max-width: 700px){
     .editbar{gap:8px;}
@@ -410,8 +426,12 @@
     .formgrid .field{grid-column:span 4;}
     .formgrid .field.wide{grid-column:1 / -1;}
     .chartrow{grid-template-columns:116px minmax(0,1fr); gap:0 4px; padding-inline:3px;}
-    .chartrow input, .chartrow textarea, .cr-label, .cr-peek{padding-inline:6px;}
-    .rowtools{gap:5px;}
+    .chartrow textarea, .cr-label{padding-inline:6px;}
+    .seq{max-height:max(112px, calc(100dvh - 480px));}
+    .seqname{padding-left:9px; font-size:0.9rem;}
+    .seqdel{width:36px;}
+    .palette button{padding-inline:10px; font-size:0.9rem;}
+    .legend ul{grid-template-columns:repeat(2, minmax(0,1fr));}
   }
   .chart-empty{font-size:0.95rem; color:var(--text-muted); padding:14px;}
   .chart-view{display:flex; flex-direction:column; gap:0; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:10px;}
@@ -547,17 +567,17 @@
 
   /* ---------- read-only song view ---------- */
   .chart-view-row{border-left:4px solid transparent;}
-  .chart-view-row[data-color="gray"]{border-left-color:var(--sec-gray); background:color-mix(in srgb, var(--sec-gray) 9%, var(--surface));}
+  .chart-view-row[data-color="gray"]{border-left-color:var(--sec-gray); background:color-mix(in srgb, var(--sec-gray) 15%, var(--surface));}
   .chart-view-row[data-color="gray"] .label{color:var(--sec-gray);}
-  .chart-view-row[data-color="red"]{border-left-color:var(--sec-red); background:color-mix(in srgb, var(--sec-red) 9%, var(--surface));}
+  .chart-view-row[data-color="red"]{border-left-color:var(--sec-red); background:color-mix(in srgb, var(--sec-red) 15%, var(--surface));}
   .chart-view-row[data-color="red"] .label{color:var(--sec-red);}
-  .chart-view-row[data-color="yellow"]{border-left-color:var(--sec-yellow); background:color-mix(in srgb, var(--sec-yellow) 11%, var(--surface));}
+  .chart-view-row[data-color="yellow"]{border-left-color:var(--sec-yellow); background:color-mix(in srgb, var(--sec-yellow) 15%, var(--surface));}
   .chart-view-row[data-color="yellow"] .label{color:var(--sec-yellow);}
-  .chart-view-row[data-color="purple"]{border-left-color:var(--sec-purple); background:color-mix(in srgb, var(--sec-purple) 9%, var(--surface));}
+  .chart-view-row[data-color="purple"]{border-left-color:var(--sec-purple); background:color-mix(in srgb, var(--sec-purple) 15%, var(--surface));}
   .chart-view-row[data-color="purple"] .label{color:var(--sec-purple);}
-  .chart-view-row[data-color="blue"]{border-left-color:var(--sec-blue); background:color-mix(in srgb, var(--sec-blue) 9%, var(--surface));}
+  .chart-view-row[data-color="blue"]{border-left-color:var(--sec-blue); background:color-mix(in srgb, var(--sec-blue) 15%, var(--surface));}
   .chart-view-row[data-color="blue"] .label{color:var(--sec-blue);}
-  .chart-view-row[data-color="green"]{border-left-color:var(--sec-green); background:color-mix(in srgb, var(--sec-green) 9%, var(--surface));}
+  .chart-view-row[data-color="green"]{border-left-color:var(--sec-green); background:color-mix(in srgb, var(--sec-green) 15%, var(--surface));}
   .chart-view-row[data-color="green"] .label{color:var(--sec-green);}
 
   /* ---------- editing lock + messages ---------- */
@@ -565,6 +585,8 @@
   body.locked #setSearchWrap, body.locked .setsheet-tools{display:none !important;}
   body.locked .chart-view-row{cursor:default;}
   .syncstate{flex:1 0 100%; font-size:0.86rem; font-weight:600; color:var(--accent);}
+  /* The form says itself whether a save has synced; this line popping up would move the buttons mid-tap. */
+  .in-form .syncstate{display:none;}
   .lock-error{color:var(--danger); min-height:1.3em; font-size:0.84rem; margin:8px 0 12px;}
   #passInput{width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:16px;}
   .notice{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; width:max-content; max-width:calc(100vw - 40px);
@@ -656,7 +678,17 @@
         </table>
       </div>
 
-      <p class="footer-note">Structure legend — Intro / Ending / Breakdown <span class="chip" data-color="gray">gray</span>, Verses <span class="chip" data-color="red">red</span>, Choruses <span class="chip" data-color="yellow">yellow</span>, Bridge <span class="chip" data-color="purple">purple</span>, Instrumental / Interlude / Post-chorus / Refrain / Vamp <span class="chip" data-color="blue">blue</span>, Tag / Turn <span class="chip" data-color="green">green</span>.</p>
+      <section class="legend" aria-labelledby="legendTitle">
+        <h2 id="legendTitle">Section colours</h2>
+        <ul>
+          <li data-color="red">Verse</li>
+          <li data-color="yellow">Chorus, Pre‑chorus, Post‑chorus</li>
+          <li data-color="purple">Bridge</li>
+          <li data-color="blue">Instrumental, Interlude, Refrain, Vamp</li>
+          <li data-color="green">Tag, Turnaround</li>
+          <li data-color="gray">Intro, Breakdown, Ending and anything else</li>
+        </ul>
+      </section>
       <button type="button" class="btn" id="signOutBtn" hidden>Log out of editing on this device</button>
     </div>
 
@@ -742,18 +774,20 @@
         </div>
 
         <div id="stepChart">
-          <p class="form-hint" id="sectionsHint">Put the sections in the order you play them. Tap one to move, copy, rename or remove it.</p>
           <div id="chartNote"></div>
           <div class="chartrows" id="chartRows"></div>
-          <div class="addbar" id="addBar">
-            <div class="addbar-top">
-              <div class="addbar-label" id="addLabel" role="status"></div>
-              <button type="button" class="btn" data-step="3">Next: What to play</button>
+          <div id="seqStep">
+            <div class="seqhead"><h3 id="seqTitle" role="status"></h3>
+              <div>
+                <button type="button" id="seqTwice">x2</button>
+                <button type="button" id="seqRename">Rename</button>
+                <button type="button" id="seqAction"></button>
+              </div>
             </div>
-            <div class="addbar-row">
-              <div class="addchips" id="addChips"></div>
-              <button type="button" class="addchip" id="addRowBtn">Other…</button>
-            </div>
+            <div class="seq" id="seq"></div>
+            <p class="seqhint">Tap below to add. Hold and drag a section to move it.</p>
+            <div class="palette" id="palette" role="group" aria-label="Tap to add"></div>
+            <button type="button" class="btn nextbtn" data-step="3">Next: What to play</button>
           </div>
           <details class="formblock" id="quickBuild">
             <summary>Build all the sections from a short code</summary>
@@ -824,8 +858,8 @@
     c:{label:'Chorus', color:'yellow', numbered:true},
     tag:{label:'Tag', color:'green'},
     turn:{label:'Turn', color:'green'},
-    po:{label:'Post-chorus', color:'blue'},
-    pc:{label:'Post-chorus', color:'blue'},
+    po:{label:'Post-chorus', color:'yellow'},
+    pc:{label:'Post-chorus', color:'yellow'},
     inter:{label:'Interlude', color:'blue'},
     inst:{label:'Instrumental', color:'blue'},
     vamp:{label:'Vamp', color:'blue'},
@@ -864,7 +898,7 @@
     [['verse'], 'red'],
     [['chorus'], 'yellow'],
     [['bridge'], 'purple'],
-    [['instrumental','instrmental','interlude','post-chorus','postchorus','refrain','vamp'], 'blue'],
+    [['instrumental','instrmental','interlude','refrain','vamp'], 'blue'],
     [['tag','turn'], 'green']
   ];
   function colorForSection(label){
@@ -951,7 +985,6 @@
     fVideo: document.getElementById('f-video'),
     chartNote: document.getElementById('chartNote'),
     chartRows: document.getElementById('chartRows'),
-    addRowBtn: document.getElementById('addRowBtn'),
     tabs: document.querySelectorAll('#viewTabs .tabbtn'),
     tableView: document.getElementById('tableView'),
     setSheet: document.getElementById('setSheet'),
@@ -1148,52 +1181,325 @@
 
   // ---------------- panel: drum-notation chart editor ----------------
   var editStep = 1;      // 1 song info, 2 the order of the sections, 3 what to play in each
-  var activeRow = -1;    // the section being worked on; new sections go below it
+  var activeRow = -1;    // the section being worked on; in the Sections step, new ones go after it
   var removedRow = null; // {row, at}: what Undo puts back
-  var addLabel = document.getElementById('addLabel');
-  var addChips = document.getElementById('addChips');
-  // The sections used most in the library, most used first.
-  var QUICK_SECTIONS = ['Verse', 'Chorus', 'Bridge', 'Intro', 'Ending', 'Instrumental', 'Tag', 'Refrain', 'Interlude', 'Pre-chorus'];
+  var palette = document.getElementById('palette');
+  var seq = document.getElementById('seq');
+  var seqTwice = document.getElementById('seqTwice');
+  var seqRename = document.getElementById('seqRename');
+  var seqAction = document.getElementById('seqAction');
+  // In the order a song usually runs, taken from where they fall in the library's own songs.
+  var SECTIONS = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Post-chorus', 'Turnaround', 'Vamp', 'Refrain', 'Interlude',
+    'Instrumental', 'Bridge', 'Breakdown', 'Tag', 'Outro', 'Ending'];
+  var LESS_COMMON = ['Post-chorus', 'Turnaround', 'Vamp', 'Breakdown']; // under More until the song uses them
+  var NUMBERED = ['Verse', 'Chorus', 'Bridge']; // the ones that come in numbers
+  var showMore = false;
+  var renaming = -1;     // the section whose name is being typed, right in the list
+  var numbered = null;   // what the last tap on a number renamed, so taking it away puts the names back
+  var REPEAT = /\s*[x×]\s*\d+\s*$/i; // the "x2" at the end of "Chorus x2"
 
   function renderChartRows(){
     if(activeRow >= state.chartRows.length) activeRow = state.chartRows.length - 1;
+    if(editStep === 2){ renderSequence(); return; }
     els.chartRows.innerHTML = state.chartRows.map(function(row, i){
-      var last = i === state.chartRows.length - 1;
       return '<div class="chartrow'+(i === activeRow ? ' active' : '')+'" data-idx="'+i+'" data-color="'+colorForSection(row.text)+'">'+
-        (editStep === 3 ?
-          '<label class="cr-label" for="note-'+i+'">'+escapeHtml((row.text||'').trim() || 'No name yet')+'</label>'+
-          '<textarea class="cr-note" id="note-'+i+'" rows="1">'+escapeHtml(row.note||'')+'</textarea>'
-        :
-          '<input type="text" class="cr-text" aria-label="Section name" autocomplete="off" enterkeyhint="done" value="'+escapeHtml(row.text||'')+'">'+
-          '<span class="cr-peek">'+escapeHtml(row.note||'')+'</span>'+
-          '<div class="rowtools">'+
-            '<button type="button" class="rowmoveup"'+(i === 0 ? ' disabled' : '')+'>▲ Up</button>'+
-            '<button type="button" class="rowmovedown"'+(last ? ' disabled' : '')+'>▼ Down</button>'+
-            '<button type="button" class="rowcopy">Copy</button>'+
-            '<button type="button" class="rowdel">Remove</button>'+
-          '</div>')+
+        '<label class="cr-label" for="note-'+i+'">'+escapeHtml((row.text||'').trim() || 'No name yet')+'</label>'+
+        '<textarea class="cr-note" id="note-'+i+'" rows="1">'+escapeHtml(row.note||'')+'</textarea>'+
       '</div>';
-    }).join('') || '<div class="chart-empty">'+
-      (editStep === 3 ? 'No sections yet. <button type="button" class="btn" data-step="2">Add the sections</button>' : 'No sections yet. Tap one below to start.')+'</div>';
+    }).join('') || '<div class="chart-empty">No sections yet. <button type="button" class="btn" data-step="2">Add the sections</button></div>';
     // auto-fit each notes textarea to its content right after it's in the DOM
     els.chartRows.querySelectorAll('textarea.cr-note').forEach(autoGrow);
-    renderAddBar();
   }
+
+  // ---------------- the Sections step: tap the sections in the order they are played ----------------
+  // "Verse 1+2 x2" is a Verse, numbered up to 2. Spaces and dashes don't matter: "Pre chorus" is a Pre-chorus.
+  function sectionParts(text){
+    var name = (text || '').replace(REPEAT, '').trim(), m = name.match(/^(.*?\D)\s*(\d[\d\s+&,]*)$/);
+    var base = m ? m[1].trim() : name;
+    return {base:base, key:base.toLowerCase().replace(/[\s\-]+/g, ''), num:m ? Math.max.apply(null, m[2].match(/\d+/g).map(Number)) : 0};
+  }
+
+  // Works like Planning Center: a section starts as just its name. Once it is in the song, the next number
+  // appears beside it, and tapping that turns the one already there into number 1.
+  function renderPalette(){
+    var used = {}, own = [], known = {};
+    SECTIONS.forEach(function(n){ known[sectionParts(n).key] = true; });
+    state.chartRows.forEach(function(r){
+      var p = sectionParts(r.text);
+      if(!p.key) return;
+      if(!used[p.key]){ used[p.key] = {plain:false, high:0}; if(!known[p.key]) own.push(p.base); }
+      if(p.num) used[p.key].high = Math.max(used[p.key].high, p.num); else used[p.key].plain = true;
+    });
+    function use(n){ return used[sectionParts(n).key]; }
+    function button(text, label, cls){
+      return '<button type="button"'+(cls ? ' class="'+cls+'"' : '')+' data-color="'+colorForSection(text)+'" data-text="'+escapeHtml(text)+'" aria-label="'+escapeHtml(text)+'">'+escapeHtml(label)+'</button>';
+    }
+    // Any other section that this song numbers ("Tag 1") gets its numbers too.
+    function hasNumbers(n){ return NUMBERED.indexOf(n) !== -1 || !!(use(n) && use(n).high); }
+    var names = SECTIONS.concat(own).filter(function(n){ return showMore || use(n) || LESS_COMMON.indexOf(n) === -1; });
+    palette.innerHTML = names.map(function(n){
+      var u = use(n), html = '';
+      var first = u && u.high && !u.plain ? n + ' 1' : n;
+      if(u && hasNumbers(n)) for(var i = u.plain && u.high ? 1 : 2; i <= Math.max(2, u.high + 1); i++) html += button(n + ' ' + i, String(i));
+      return '<div>' + button(first, first, 'name') + html + '</div>';
+    }).join('') + (showMore ? '<button type="button" class="plain" data-text="">Own name…</button>' : '<button type="button" class="plain" data-more>More…</button>');
+  }
+
+  function renderSequence(){
+    var rows = state.chartRows, row = rows[activeRow];
+    renderPalette();
+
+    var caret = '<span class="seqcaret" aria-hidden="true"></span>';
+    seq.innerHTML = rows.map(function(r, i){
+      var name = (r.text || '').trim(), shown = escapeHtml(name || 'No name yet');
+      return '<div class="seqrow'+(name ? '' : ' unnamed')+(i === activeRow ? ' chosen' : '')+'" data-idx="'+i+'" data-color="'+colorForSection(name)+'">'+
+        (i === renaming ?
+          '<input type="text" id="seqName" aria-label="Section name" autocomplete="off" enterkeyhint="done" value="'+escapeHtml(r.text || '')+'">' :
+          '<button type="button" class="seqname" aria-pressed="'+(i === activeRow)+'">'+shown+'</button>')+
+        '<button type="button" class="seqdel" aria-label="Remove '+shown+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+      '</div>'+(i === activeRow ? caret : '');
+    }).join('') + (rows.length ? '' : '<span class="seqempty">Tap the sections in the order you play them.</span>') + (row ? '' : caret);
+
+    document.getElementById('seqTitle').textContent =
+      removedRow ? 'Removed ' + ((removedRow.row.text || '').trim() || 'section') :
+      row ? 'Adding after ' + ((row.text || '').trim() || 'this section') :
+      rows.length ? 'Song sequence (' + rows.length + ')' : 'Song sequence';
+    seqAction.textContent = removedRow ? 'Undo' : 'Done';
+    seqAction.hidden = !removedRow && !row;
+    // These work on the chosen section, or else on the last one, so "Chorus" then "x2" makes "Chorus x2".
+    var target = rows[targetRow()];
+    seqTwice.hidden = seqRename.hidden = !target || !!removedRow;
+    if(target){
+      seqTwice.setAttribute('aria-pressed', String(REPEAT.test(target.text || '')));
+      seqTwice.setAttribute('aria-label', 'Play ' + (target.text || 'section') + ' twice');
+      seqRename.setAttribute('aria-label', 'Rename ' + (target.text || 'section'));
+    }
+  }
+
+  function targetRow(){ return activeRow >= 0 ? activeRow : state.chartRows.length - 1; }
+
+  function renameSection(i){
+    renaming = i;
+    removedRow = null;
+    renderSequence();
+    var box = document.getElementById('seqName');
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  }
+
+  // Keeps the place where the next section goes in view inside the list.
+  function showCaret(){
+    var caret = seq.querySelector('.seqcaret').getBoundingClientRect(), box = seq.getBoundingClientRect();
+    if(caret.bottom > box.bottom - 7) seq.scrollTop += caret.bottom - box.bottom + 7;
+    else if(caret.top < box.top + 7) seq.scrollTop -= box.top + 7 - caret.top;
+  }
+
+  // Puts a section after the chosen one, or at the end when none is chosen.
+  function addSection(text){
+    var chosen = activeRow >= 0;
+    var at = chosen ? activeRow + 1 : state.chartRows.length;
+    var added = {text:text, color:colorForSection(text), note:''}, p = sectionParts(text);
+    var same = state.chartRows.filter(function(r){ return p.num && sectionParts(r.text).key === p.key; });
+    numbered = null;
+    // The first number tapped: what was just "Verse" is now "Verse 1". Songs that already mix both are left alone.
+    if(same.length && !same.some(function(r){ return sectionParts(r.text).num; })){
+      numbered = {added:added, rows:same.map(function(r){
+        var end = (r.text.match(REPEAT) || [''])[0];
+        return {row:r, was:r.text, now:r.text.replace(REPEAT, '').trim() + ' 1' + end};
+      })};
+      renameRows(numbered.rows, 'was', 'now');
+    }
+    state.chartRows.splice(at, 0, added);
+    if(chosen) activeRow = at;
+    renaming = -1;
+    removedRow = null;
+    if(text) renderSequence(); else renameSection(at);
+    showCaret();
+    formChanged();
+  }
+
+  function renameRows(list, from, to){
+    list.forEach(function(x){ if(x.row.text === x[from]) x.row.text = x[to]; });
+  }
+
+  function removeSection(i){
+    removedRow = {row: state.chartRows.splice(i, 1)[0], at: i};
+    if(numbered && numbered.added === removedRow.row){
+      removedRow.renamed = numbered.rows;
+      renameRows(numbered.rows, 'now', 'was');
+    }
+    // Taking away another section keeps the place where new ones go.
+    activeRow = i === activeRow ? -1 : i < activeRow ? activeRow - 1 : activeRow;
+    renaming = -1;
+    renderSequence();
+    formChanged();
+  }
+
+  palette.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    if('more' in btn.dataset){
+      showMore = true;
+      renderPalette();
+      palette.querySelector('[data-text=""]').scrollIntoView({block:'nearest'});
+    } else {
+      addSection(btn.dataset.text);
+    }
+  });
+  seq.addEventListener('click', function(e){
+    var line = e.target.closest('.seqrow');
+    if(!line || e.target.id === 'seqName') return;
+    var i = Number(line.dataset.idx);
+    if(e.target.closest('.seqdel')){ removeSection(i); return; }
+    activeRow = i === activeRow ? -1 : i;
+    renaming = -1;
+    removedRow = null;
+    renderSequence();
+    if(activeRow >= 0) showCaret();
+  });
+  seqAction.addEventListener('click', function(){
+    renaming = -1;
+    if(removedRow){
+      state.chartRows.splice(removedRow.at, 0, removedRow.row);
+      if(removedRow.renamed) renameRows(removedRow.renamed, 'was', 'now');
+      if(activeRow >= removedRow.at) activeRow++;
+      removedRow = null;
+      formChanged();
+    } else {
+      activeRow = -1;
+    }
+    renderSequence();
+  });
+  seqTwice.addEventListener('click', function(){
+    var row = state.chartRows[targetRow()];
+    row.text = REPEAT.test(row.text || '') ? row.text.replace(REPEAT, '') : (row.text || '').trim() + ' x2';
+    row.color = colorForSection(row.text);
+    renaming = -1;
+    renderSequence();
+    formChanged();
+  });
+  seqRename.addEventListener('click', function(){ renameSection(targetRow()); });
+  seq.addEventListener('input', function(e){
+    var row = state.chartRows[renaming], line = e.target.closest('.seqrow');
+    if(!row) return;
+    row.text = e.target.value;
+    row.color = colorForSection(row.text);
+    line.dataset.color = row.color;
+    line.classList.remove('needs-name');
+    line.classList.toggle('unnamed', !row.text.trim());
+    formChanged();
+  });
+  seq.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' || e.target.id !== 'seqName') return;
+    e.preventDefault();
+    renaming = -1;
+    renderSequence();
+  });
+
+  // ---------------- hold a section, then drag it to another place ----------------
+  var drag = null; // {row, x, y, from, timer}
+  var hold = null; // {timer, x, y}: a finger that is down but may still turn out to be a scroll or a tap
+  var justDragged = false;
+
+  function startDrag(line, x, y){
+    hold = null;
+    drag = {row:line, x:x, y:y, from:Number(line.dataset.idx)};
+    line.classList.add('dragging');
+    seq.querySelector('.seqcaret').remove();
+    // Near the top or bottom edge a long list scrolls along.
+    drag.timer = setInterval(function(){
+      var box = seq.getBoundingClientRect();
+      if(drag.y < box.top + 16) seq.scrollTop -= 6;
+      else if(drag.y > box.bottom - 16) seq.scrollTop += 6;
+      else return;
+      dragTo(drag.x, drag.y);
+    }, 16);
+  }
+  // The other sections step aside; the held one itself is never taken out, or the touch would end.
+  function dragTo(x, y){
+    drag.x = x;
+    drag.y = y;
+    var line = drag.row, lines = Array.prototype.slice.call(seq.querySelectorAll('.seqrow'));
+    // It goes after everything on the lines above, and after what is to the left on this line.
+    var to = lines.filter(function(o){
+      var r = o.getBoundingClientRect();
+      return o !== line && (r.bottom + 2 < y || (r.top - 2 <= y && r.left + r.width / 2 < x));
+    }).length;
+    for(var at = lines.indexOf(line); at < to; at++) seq.insertBefore(line.nextElementSibling, line);
+    for(; at > to; at--) seq.insertBefore(line.previousElementSibling, line.nextElementSibling);
+  }
+  function endDrag(keep){
+    if(hold) clearTimeout(hold.timer);
+    hold = null;
+    if(!drag) return;
+    clearInterval(drag.timer);
+    var from = drag.from, to = Array.prototype.indexOf.call(seq.querySelectorAll('.seqrow'), drag.row), top = seq.scrollTop;
+    drag = null;
+    if(keep && to !== from){
+      state.chartRows.splice(to, 0, state.chartRows.splice(from, 1)[0]);
+      activeRow = renaming = -1;
+      removedRow = null;
+      formChanged();
+    }
+    renderSequence();
+    seq.scrollTop = top;
+  }
+  function draggable(e){ return e.target.closest('.seqname') && e.target.closest('.seqrow'); }
+
+  seq.addEventListener('touchstart', function(e){
+    if(e.touches.length > 1){ endDrag(false); return; }
+    var line = draggable(e), t = e.touches[0];
+    if(!line) return;
+    hold = {x:t.clientX, y:t.clientY, timer:setTimeout(function(){ startDrag(line, t.clientX, t.clientY); }, 300)};
+  }, {passive:true});
+  seq.addEventListener('touchmove', function(e){
+    var t = e.touches[0];
+    if(drag){ e.preventDefault(); dragTo(t.clientX, t.clientY); return; }
+    if(hold && Math.abs(t.clientX - hold.x) + Math.abs(t.clientY - hold.y) > 8){ clearTimeout(hold.timer); hold = null; }
+  }, {passive:false});
+  seq.addEventListener('touchend', function(e){
+    if(drag) e.preventDefault(); // or letting go would count as a tap on the section
+    endDrag(true);
+  });
+  seq.addEventListener('touchcancel', function(){ endDrag(false); });
+  seq.addEventListener('contextmenu', function(e){ if(drag || hold) e.preventDefault(); });
+  // With a mouse there is no scrolling to confuse it with, so it drags straight away.
+  seq.addEventListener('mousedown', function(e){
+    var line = e.button === 0 && draggable(e), x0 = e.clientX, y0 = e.clientY;
+    justDragged = false;
+    if(!line) return;
+    function move(ev){
+      if(!drag && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 6) startDrag(line, ev.clientX, ev.clientY);
+      if(drag){ ev.preventDefault(); dragTo(ev.clientX, ev.clientY); }
+    }
+    function up(){
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      justDragged = !!drag;
+      endDrag(true);
+    }
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
+  seq.addEventListener('click', function(e){
+    if(justDragged){ justDragged = false; e.stopPropagation(); }
+  }, true);
 
   function goStep(n){
     editStep = n;
-    removedRow = null;
+    activeRow = -1;
+    removedRow = numbered = null;
+    renaming = -1;
+    showMore = false;
     document.getElementById('stepInfo').hidden = n !== 1;
     document.getElementById('stepChart').hidden = n === 1;
-    ['sectionsHint', 'addBar', 'quickBuild'].forEach(function(id){ document.getElementById(id).hidden = n !== 2; });
-    els.chartNote.hidden = n !== 3;
+    document.getElementById('seqStep').hidden = document.getElementById('quickBuild').hidden = n !== 2;
+    els.chartNote.hidden = els.chartRows.hidden = n !== 3;
     document.querySelectorAll('#editSteps button').forEach(function(b){
       if(Number(b.dataset.step) === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
     renderChartRows();
     window.scrollTo(0, 0);
-    // Stay with the section being worked on when switching between its order and its notes.
-    if(n !== 1 && rowEl(activeRow)) rowEl(activeRow).scrollIntoView({block:'nearest'});
   }
   els.editMode.addEventListener('click', function(e){
     var btn = e.target.closest('button[data-step]');
@@ -1208,33 +1514,6 @@
     if(before) before.classList.remove('active');
     if(now) now.classList.add('active');
     activeRow = i;
-    removedRow = null;
-    renderAddBar();
-  }
-
-  // Verses number themselves: the next one follows the highest verse above it.
-  function nextVerse(){
-    var end = activeRow < 0 ? state.chartRows.length : activeRow + 1;
-    return 1 + state.chartRows.slice(0, end).reduce(function(max, r){
-      if(!/^\s*v(erse)?\s*\d/i.test(r.text || '')) return max;
-      return Math.max.apply(null, [max].concat((r.text.match(/\d+/g) || []).map(Number)));
-    }, 0);
-  }
-
-  function renderAddBar(){
-    var row = state.chartRows[activeRow];
-    if(removedRow){
-      addLabel.innerHTML = '<span>Removed '+escapeHtml(removedRow.row.text || 'section')+'.</span><button type="button" id="undoRowBtn">Undo</button>';
-    } else {
-      addLabel.innerHTML = '<span></span>';
-      addLabel.firstChild.textContent = !state.chartRows.length ? 'Add the first section' :
-        row && activeRow < state.chartRows.length - 1 ? 'Add below ' + ((row.text || '').trim() || 'this section') : 'Add at the end';
-    }
-    var html = QUICK_SECTIONS.map(function(name){
-      var text = name === 'Verse' ? 'Verse ' + nextVerse() : name;
-      return '<button type="button" class="addchip" data-color="'+colorForSection(text)+'" data-text="'+text+'">'+text+'</button>';
-    }).join('');
-    if(addChips.innerHTML !== html) addChips.innerHTML = html;
   }
 
   function autoGrow(el){
@@ -1242,79 +1521,17 @@
     el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px';
   }
 
-  function insertRow(row, at){
-    state.chartRows.splice(at, 0, row);
-    activeRow = at;
-    removedRow = null;
-    renderChartRows();
-    formChanged();
-    rowEl(at).scrollIntoView({block:'nearest'});
-  }
-
-  function addChartRow(text){
-    var at = activeRow < 0 ? state.chartRows.length : activeRow + 1;
-    insertRow({text:text, color:colorForSection(text), note:''}, at);
-    // Only an unnamed section needs the keyboard, so a whole song can be tapped in quickly.
-    if(!text) rowEl(at).querySelector('.cr-text').focus({preventScroll:true});
-  }
-
-  addChips.addEventListener('click', function(e){
-    var chip = e.target.closest('.addchip');
-    if(chip) addChartRow(chip.dataset.text);
-  });
-  addLabel.addEventListener('click', function(e){
-    if(e.target.id === 'undoRowBtn' && removedRow) insertRow(removedRow.row, removedRow.at);
-  });
   els.chartRows.addEventListener('focusin', function(e){
     var wrap = e.target.closest('.chartrow');
     if(wrap) setActiveRow(Number(wrap.dataset.idx));
-  });
-  els.chartRows.addEventListener('keydown', function(e){
-    if(e.key !== 'Enter' || !e.target.classList.contains('cr-text')) return;
-    e.preventDefault();
-    e.target.blur();
   });
   els.chartRows.addEventListener('input', function(e){
     var wrap = e.target.closest('.chartrow');
     var row = wrap && state.chartRows[wrap.dataset.idx];
     if(!row) return;
-    if(e.target.classList.contains('cr-text')){
-      row.text = e.target.value;
-      row.color = colorForSection(row.text);
-      wrap.dataset.color = row.color;
-      wrap.classList.remove('needs-name');
-      renderAddBar();
-    } else {
-      row.note = e.target.value;
-      autoGrow(e.target);
-    }
+    row.note = e.target.value;
+    autoGrow(e.target);
   });
-  els.chartRows.addEventListener('click', function(e){
-    var wrap = e.target.closest('.chartrow');
-    if(!wrap) return;
-    var i = Number(wrap.dataset.idx);
-    var btn = e.target.closest('.rowtools button');
-    if(!btn){ setActiveRow(i); return; }
-    if(btn.classList.contains('rowcopy')){
-      insertRow(Object.assign({}, state.chartRows[i]), i + 1);
-      return;
-    }
-    if(btn.classList.contains('rowdel')){
-      var gone = {row: state.chartRows.splice(i, 1)[0], at: i};
-      activeRow = i - 1;
-      removedRow = gone;
-      renderChartRows();
-    } else {
-      var to = btn.classList.contains('rowmoveup') ? i - 1 : i + 1;
-      state.chartRows.splice(to, 0, state.chartRows.splice(i, 1)[0]);
-      activeRow = to;
-      removedRow = null;
-      renderChartRows();
-      rowEl(to).scrollIntoView({block:'nearest'});
-    }
-    formChanged();
-  });
-  els.addRowBtn.addEventListener('click', function(){ addChartRow(''); });
 
   // ---------------- unsaved changes ----------------
   var savedForm = ''; // what the form held when it was opened or last saved
@@ -1524,7 +1741,7 @@
     renderChartRows();
     formChanged();
     setSaveStatus('Built ' + state.chartRows.length + ' section' + (state.chartRows.length===1?'':'s') + '. Not saved yet.', false);
-    els.chartRows.scrollIntoView({block:'center'});
+    seq.scrollIntoView({block:'center'});
   }
 
   function collectForm(){
@@ -1579,11 +1796,9 @@
     var nameless = state.chartRows.findIndex(function(r){ return !(r.text || '').trim() && (r.note || '').trim(); });
     if(nameless !== -1){
       setSaveStatus('Name the marked section first', true);
-      if(editStep !== 2) goStep(2);
-      setActiveRow(nameless);
-      rowEl(nameless).classList.add('needs-name');
-      rowEl(nameless).scrollIntoView({block:'center'});
-      rowEl(nameless).querySelector('.cr-text').focus({preventScroll:true});
+      goStep(2);
+      renameSection(nameless);
+      document.getElementById('seqName').closest('.seqrow').classList.add('needs-name');
       return;
     }
     var saving = formText();
