@@ -1,0 +1,93 @@
+// End-to-end checks against a local copy of the site. Never touches the live database.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const URL_ = 'http://127.0.0.1:8099/drum-charts/';
+const AUTH = 'http://127.0.0.1:9099';
+let failed = 0, newVersion = false;
+const check = (name, ok, got) => { if (!ok) failed++; console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : JSON.stringify(got)); };
+
+const SONGS = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'].map((name, i) => ({
+  id: 's' + i, name, artist: '', bpm: 100 + i, timeSig: '4/4', structure: '', reference: '', tag: false, track: false,
+  amNumber: i < 4 ? i + 1 : null, pmNumber: i === 1 ? 1 : null,
+  chart: { rows: [{ text: 'Intro', color: 'gray', note: 'Hats' }], videoUrl: null, note: 'keep me' }
+}));
+
+// Stands in for config.js: points sign-in at the emulator and exposes the database to the test.
+const CONFIG = `window.DRUM_CHARTS_CONFIG={apiKey:'x',projectId:'demo-drum-charts'};
+firebase.initializeApp(window.DRUM_CHARTS_CONFIG);firebase.auth().useEmulator('${AUTH}');
+window.testDb=firebase.firestore();firebase.initializeApp=function(){};`;
+
+function serve() {
+  return http.createServer((req, res) => {
+    let p = req.url.split('?')[0].replace('/drum-charts', '');
+    if (p === '/') p = '/index.html';
+    res.setHeader('content-type', p.endsWith('.js') ? 'text/javascript' : p.endsWith('.html') ? 'text/html' : 'application/octet-stream');
+    if (p === '/config.js') return res.end(CONFIG);
+    try {
+      let body = fs.readFileSync(path.join(ROOT, p));
+      if (p === '/index.html' && newVersion) body = String(body).replace('<h1>', '<h1>NEW ');
+      res.end(body);
+    } catch (e) { res.statusCode = 404; res.end(); }
+  }).listen(8099);
+}
+
+(async () => {
+  let server = serve();
+  await fetch(AUTH + '/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'editor@example.com', password: 'test-passcode' })
+  });
+  const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+  const ctx = await browser.newContext({ viewport: { width: 768, height: 1024 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => check('no page errors', false, e.message));
+  const count = n => page.waitForFunction(n => document.querySelectorAll('#songRows tr[data-id]').length === n, n, { timeout: 15000 });
+  const order = () => page.$$eval('.setsheet-song', els => els.map(e => e.querySelector('.setsheet-num').textContent + e.querySelector('h3').textContent).join(' '));
+  const song = id => page.evaluate(async id => (await testDb.collection('songs').doc(id).get({ source: 'cache' })).data(), id);
+
+  await page.goto(URL_);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForSelector('#lockBtn');
+  check('locked: no editing', !await page.isVisible('#addBtn'));
+  await page.click('#lockBtn');
+  await page.fill('#passInput', 'wrong-one'); await page.click('#lockSubmitBtn');
+  await page.waitForFunction(() => document.getElementById('lockError').textContent);
+  check('wrong passcode refused', !await page.isVisible('#addBtn'));
+  await page.fill('#passInput', 'test-passcode'); await page.click('#lockSubmitBtn');
+  await page.waitForSelector('#addBtn');
+
+  await page.evaluate(s => { const b = testDb.batch(); s.forEach(d => b.set(testDb.collection('songs').doc(d.id), d)); b.commit(); }, SONGS);
+  await count(5);
+
+  await page.click('[data-view=am]');
+  await page.click('.setsheet-song:nth-child(2) .setsheet-remove'); await page.waitForTimeout(300);
+  check('remove closes the gap', await order() === '1Alpha 2Charlie 3Delta', await order());
+  check('other set untouched', (await song('s1')).pmNumber === 1);
+  await page.fill('#setSearchInput', 'Echo'); await page.click('.setsearch-item');
+  await page.fill('.setadd-numinput', '2'); await page.click('.setadd-confirm'); await page.waitForTimeout(300);
+  check('add at a chosen number', await order() === '1Alpha 2Echo 3Charlie 4Delta', await order());
+
+  await page.click('[data-view=all]'); await page.click('tr[data-id=s0]'); await page.click('#editModeBtn');
+  await page.fill('#f-artist', 'New Artist'); await page.click('#saveBtn'); await page.waitForTimeout(300);
+  const s0 = await song('s0');
+  check('edit saved, hidden note kept', s0.artist === 'New Artist' && s0.chart.note === 'keep me', s0);
+  check('save keeps the page open', await page.isVisible('#editMode'));
+  await page.click('#panelClose');
+
+  server.closeAllConnections(); server.close(); await ctx.setOffline(true);
+  await page.reload(); await count(5);
+  check('opens offline, still unlocked', await page.isVisible('#addBtn'));
+  await page.click('#addBtn'); await page.fill('#f-name', 'Offline Song'); await page.click('#saveBtn'); await page.waitForTimeout(700);
+  check('offline save says so', (await page.textContent('#panelStatus')).startsWith('Saved on this device'), await page.textContent('#panelStatus'));
+  await page.fill('#f-artist', 'Again'); await page.click('#saveBtn'); await page.waitForTimeout(700);
+  await page.reload(); await count(6);
+  check('offline song kept once', await page.locator('#songRows tr', { hasText: 'Offline Song' }).count() === 1);
+
+  newVersion = true; server = serve(); await ctx.setOffline(false); await page.reload();
+  check('site updates arrive online', (await page.textContent('h1')).startsWith('NEW'));
+
+  await browser.close();
+  console.log(failed ? failed + ' failed' : 'All passed');
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,54 @@
+# Drum Chart Library: notes for Claude
+
+A single-page app for a church drummer: a song library with section-by-section drum notation, plus an AM and a PM set list. It is read on stage, mostly on an iPad.
+
+## How it fits together
+- Static files on GitHub Pages, served from the root of `main`. No build step or framework. A commit to `main` goes live.
+- `index.html`: all markup, CSS and app code (plain ES5-style JavaScript in one IIFE).
+- `config.js`: public Firebase web settings. Not secret.
+- `sdk/`: Firebase 13.5.1 compat builds, stored here so the page works offline.
+- `sw.js`: service worker. Page files are network-first with a 3 second limit; `sdk/` and fonts are cache-first.
+- `firestore.rules`: a copy of the live rules. They must be published by hand in the Firebase console.
+- Data: Firestore collection `songs` in project `drum-charts-fb8e5` (free Spark plan).
+
+## Song document
+`id, name, artist, bpm, timeSig, structure, reference, tag, track, amNumber, pmNumber, chart: {rows: [{text, color, note?}], videoUrl, note?}, notionUrl, origin, createdTime, updatedAt, syncedAt`
+
+- A song is in a set only if `amNumber` / `pmNumber` is not null. The two are independent: changing one set must never touch the other.
+- `number` and `ampm` on older songs are leftovers from before the AM/PM split. Do not use them.
+- `chart.note` is not shown in the edit form. Saving must keep it.
+- Row colour always comes from the section name (`colorForSection`).
+
+## Behaviour the owner asked for
+- Removing a song renumbers the rest of that set 1..n.
+- Adding from search asks for the Set #, then moves later songs down.
+- Save keeps the edit page open and shows "Saved."
+- The text size control affects only the "what to play" text. Section labels are vertically centred.
+- The remove button is just an X. The notation boxes have no placeholder text.
+- No Claude login anywhere.
+
+## Rules for changes
+- **Must run on iPadOS 17.7 Safari** (iPad 6th gen, which cannot be updated further). Check browser support before using newer CSS or JavaScript, including when upgrading Firebase.
+- **Must keep working offline.** Firestore write promises do not settle while offline, so never block the interface on one. See `saveSong`.
+- New page files must be added to `FILES` in `sw.js`. When anything in `sdk/` changes, also change the `CACHE` name.
+- Changes to several songs go through `commitUpdates` so they all save or none do.
+- Escape song text with `escapeHtml` before putting it in HTML.
+- Editing is one shared Firebase user, `editor@example.com`. The address appears in both `index.html` and `firestore.rules` and must match.
+- The repository is public: no passcode, service account key or song backup.
+- Never test against the live database. Use the test below.
+
+## Tests
+Needs Node and a Chromium browser. Before the first commit from a computer, add a `.gitignore` containing `node_modules`.
+
+```
+cd tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+This uses a local sign-in emulator and made-up songs. It covers locking, set numbering, saving, offline use and page updates. It does not cover the Firestore rules, syncing to the server or Safari; check those on the iPad.
+
+## Status
+- Live since 24 December 2026 with 139 songs. Viewing and editing confirmed on the iPad.
+- Offline support passes the tests. Still to confirm on the iPad: opening in Airplane Mode, and an offline edit syncing once back online.

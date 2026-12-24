@@ -1,0 +1,6 @@
+{
+  "name": "drum-charts-tests",
+  "private": true,
+  "scripts": { "test": "firebase emulators:exec --only auth --project demo-drum-charts \"node app.test.js\"" },
+  "devDependencies": { "firebase-tools": "*", "playwright": "*" }
+}
