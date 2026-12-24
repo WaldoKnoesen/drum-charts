@@ -56,6 +56,10 @@ function serve() {
   check('wrong passcode refused', !await page.isVisible('#addBtn'));
   await page.fill('#passInput', 'test-passcode'); await page.click('#lockSubmitBtn');
   await page.waitForSelector('#addBtn');
+  await page.click('#lockBtn');
+  const off = !await page.isVisible('#addBtn');
+  await page.click('#lockBtn');
+  check('lock switches editing off and on without the passcode', off && await page.isVisible('#addBtn') && !await page.isVisible('#lockModal'));
 
   await page.evaluate(s => { const b = testDb.batch(); s.forEach(d => b.set(testDb.collection('songs').doc(d.id), d)); b.commit(); }, SONGS);
   await count(5);
@@ -67,6 +71,9 @@ function serve() {
   await page.fill('#setSearchInput', 'Echo'); await page.click('.setsearch-item');
   await page.fill('.setadd-numinput', '2'); await page.click('.setadd-confirm'); await page.waitForTimeout(300);
   check('add at a chosen number', await order() === '1Alpha 2Echo 3Charlie 4Delta', await order());
+
+  await page.click('.jump:nth-child(3)'); await page.waitForTimeout(100);
+  check('jump button marks its song', await page.textContent('.jump.here .j-num') === '3');
 
   await page.click('[data-view=all]'); await page.click('tr[data-id=s0]'); await page.click('#editModeBtn');
   await page.fill('#f-artist', 'New Artist'); await page.click('#saveBtn'); await page.waitForTimeout(300);

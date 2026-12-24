@@ -1,6 +1,6 @@
 # Drum Chart Library: notes for Claude
 
-A single-page app for a church drummer: a song library with section-by-section drum notation, plus an AM and a PM set list. It is read on stage, mostly on an iPad.
+A single-page app for a church drummer: a song library with section-by-section drum notation, plus an AM and a PM set list. It is read on stage, mostly on an iPad. The phone is the backup when the iPad battery is dead, so every screen must work on both.
 
 ## How it fits together
 - Static files on GitHub Pages, served from the root of `main`. No build step or framework. A commit to `main` goes live.
@@ -23,8 +23,14 @@ A single-page app for a church drummer: a song library with section-by-section d
 - Removing a song renumbers the rest of that set 1..n.
 - Adding from search asks for the Set #, then moves later songs down.
 - Save keeps the edit page open and shows "Saved."
-- The text size control affects only the "what to play" text. Section labels are vertically centred.
+- The text size control affects only the "what to play" text, in the sets and on the song page. Section labels are vertically centred.
+- In a set, the bar with the song jump buttons and text size stays on screen while scrolling. On a phone the buttons show numbers only.
+- Song list layouts: table above 1000px, two-line rows on an upright iPad, and the same with the notation underneath at 700px and below.
+- Buttons are at least 44px tall, and form text is at least 16px so iPads and phones don't zoom in when typing.
 - The remove button is just an X. The notation boxes have no placeholder text.
+- The header is one row: drum logo, AM / PM / All Songs, lock icon. No title text on screen.
+- The lock switches editing on and off. It asks for the passcode only if this device is not logged in. Logging out is a separate button at the bottom of All Songs.
+- The header buttons are hidden while a song is being edited, so a stray tap can't lose the edits.
 - No Claude login anywhere.
 
 ## Rules for changes

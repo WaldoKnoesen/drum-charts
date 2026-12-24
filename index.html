@@ -76,8 +76,9 @@
     background:var(--bg);
     color:var(--text);
     font-family:'IBM Plex Sans', system-ui, sans-serif;
-    padding-inline:20px;
-    padding-block:28px 60px;
+    --gutter:20px;
+    padding-inline:max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+    padding-block:16px 60px;
     -webkit-font-smoothing:antialiased;
   }
   h1,h2,h3{font-family:'Fraunces', Georgia, serif; text-wrap:balance; margin:0;}
@@ -89,11 +90,21 @@
 
   /* ---------- header ---------- */
   header.top{
-    display:flex; flex-wrap:wrap; gap:18px 28px; align-items:flex-end; justify-content:space-between;
-    margin-bottom:18px;
+    display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-bottom:4px;
   }
-  .titleblock h1{font-size:clamp(1.7rem,3vw,2.3rem); font-weight:700; letter-spacing:-0.01em;}
-  .titleblock p{margin:6px 0 0; color:var(--text-muted); font-size:0.95rem; max-width:52ch;}
+  /* The name is still there for screen readers; on screen the logo stands in for it. */
+  header.top h1{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+  .logo{display:block; width:46px; height:46px; border-radius:10px; flex:none;}
+  .lockbtn{
+    display:grid; place-items:center; flex:none; width:46px; height:46px; padding:0; cursor:pointer;
+    border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text-muted);
+  }
+  .lockbtn svg{width:22px; height:22px;}
+  .lockbtn .when-on, .lockbtn[aria-pressed="true"] .when-off{display:none;}
+  .lockbtn[aria-pressed="true"] .when-on{display:block;}
+  .lockbtn[aria-pressed="true"]{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+  /* While a song is being edited, only its own Cancel and Save lead away, so a stray tap can't lose the edits. */
+  body.in-form .logo, body.in-form .tabs, body.in-form .lockbtn{display:none;}
   .stats{display:flex; gap:10px; flex-wrap:wrap;}
   .stat{
     background:var(--surface); border:1px solid var(--border); border-radius:10px;
@@ -104,19 +115,27 @@
 
   .btn:disabled{opacity:0.55; cursor:default;}
 
+  /* ---------- bars that stay on screen while scrolling ---------- */
+  .stickybar{
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:5; background:var(--bg);
+    margin-inline:calc(var(--gutter) * -1); padding:8px var(--gutter);
+  }
+  /* Covers the strip behind the iPad / phone status bar. */
+  .stickybar::before{content:''; position:absolute; left:0; right:0; bottom:100%; height:env(safe-area-inset-top,0px); background:var(--bg);}
+
   /* ---------- toolbar ---------- */
   .toolbar{
-    display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 12px;
   }
-  .search{position:relative; flex:1 1 220px; min-width:180px;}
+  .search{position:relative;}
   .search input{
-    width:100%; padding:9px 12px 9px 34px; border-radius:9px; border:1px solid var(--border);
-    background:var(--surface); color:var(--text); font-size:0.92rem;
+    width:100%; min-height:44px; padding:9px 12px 9px 36px; border-radius:10px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:16px;
   }
-  .search svg{position:absolute; left:10px; top:50%; transform:translateY(-50%); opacity:0.55; width:15px; height:15px;}
+  .search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:0.55; width:15px; height:15px;}
   select, .btn, .chipbtn{
     font-family:inherit; font-size:0.86rem; border-radius:9px; border:1px solid var(--border);
-    background:var(--surface); color:var(--text); padding:9px 12px; cursor:pointer;
+    background:var(--surface); color:var(--text); padding:9px 14px; min-height:44px; cursor:pointer;
   }
   .chipbtn{display:inline-flex; align-items:center; gap:6px; user-select:none;}
   .chipbtn input{accent-color:var(--accent);}
@@ -129,9 +148,8 @@
 
   /* ---------- column visibility toggles ---------- */
   .colToggles{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px;}
-  .colToggles .ct-label{font-size:0.72rem; color:var(--text-muted); margin-right:2px;}
   .colbtn{
-    font-family:inherit; font-size:0.76rem; padding:5px 11px; border-radius:999px; cursor:pointer;
+    font-family:inherit; font-size:0.86rem; min-height:40px; padding:5px 14px; border-radius:999px; cursor:pointer;
     border:1px solid var(--border); background:var(--surface); color:var(--text-muted);
   }
   .colbtn:hover{border-color:var(--accent);}
@@ -147,7 +165,7 @@
   .tablewrap.hide-structure .col-structure,
   .tablewrap.hide-am .col-am,
   .tablewrap.hide-pm .col-pm{display:none;}
-  table{width:100%; border-collapse:collapse; font-size:0.88rem;}
+  table{width:100%; border-collapse:collapse; font-size:0.95rem;}
   thead th{
     text-align:left; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em;
     color:var(--text-muted); font-weight:600; padding:11px 14px; background:var(--surface-2);
@@ -162,13 +180,18 @@
   .structure-preview{
     display:flex; gap:4px; flex-wrap:nowrap; overflow:hidden; max-width:280px;
   }
+  /* The fourth section name shortens if needed, so the "+6" count always shows. */
+  .structure-preview .chip{display:block; flex:0 1 auto; min-width:0; overflow:hidden;}
+  .structure-preview .chip:nth-child(4){flex-shrink:1000; min-width:44px; text-overflow:ellipsis;}
+  .structure-preview .chip:nth-child(5){flex:none;}
   .structure-empty{color:var(--text-faint); font-style:italic; font-size:0.82rem;}
   .badge{
     display:inline-flex; align-items:center; gap:4px; font-size:0.72rem; font-weight:500;
     padding:3px 8px; border-radius:100px; border:1px solid var(--border); color:var(--text-muted);
   }
   .badge.on{border-color:transparent; background:color-mix(in srgb, var(--sec-green) 20%, var(--surface)); color:var(--sec-green);}
-  .refbtn{color:var(--text-muted); text-decoration:none;}
+  td.refcell{padding:0; width:48px;}
+  .refbtn{display:grid; place-items:center; width:44px; height:44px; color:var(--text-muted); text-decoration:none;}
   .refbtn:hover{color:var(--accent);}
 
   .chip{
@@ -185,67 +208,82 @@
 
   .empty-state{padding:60px 20px; text-align:center; color:var(--text-muted);}
 
-  /* ---------- mobile cards ---------- */
-  .cardlist{display:none;}
-  @media (max-width: 760px){
+  /* ---------- song list on iPad upright and phone: two-line rows ---------- */
+  @media (max-width: 1000px){
     thead{display:none;}
-    table, tbody, tr, td{display:block; width:100%;}
-    tbody tr{border-radius:12px; border:1px solid var(--border); margin-bottom:10px; padding:4px 2px; position:relative;}
-    td{padding:5px 14px;}
-    td.name{font-size:1.05rem; padding-top:14px; padding-right:36px;}
-    td.refcell{position:absolute; top:10px; right:8px; width:auto; padding:6px;}
-    td[data-label]{display:flex; justify-content:space-between; align-items:center; gap:12px;}
-    td[data-label]::before{
-      content:attr(data-label); font-size:0.66rem; text-transform:uppercase; letter-spacing:0.05em;
-      color:var(--text-muted); font-weight:600; flex:0 0 auto;
+    table, tbody, tbody tr:not([data-id]), .empty-state{display:block;}
+    tbody tr[data-id]{
+      display:grid; grid-template-columns:minmax(0,1fr) auto auto auto auto; column-gap:12px; row-gap:1px;
+      align-items:center; padding:9px 4px 9px 14px; min-height:62px;
     }
-    td.td-structure{flex-direction:column; align-items:flex-start; gap:6px; padding-bottom:12px;}
-    td.td-structure .structure-preview{max-width:100%; flex-wrap:wrap;}
-    .tablewrap{background:transparent; border:none;}
+    tbody tr[data-id] td{padding:0; width:auto;}
+    td.name{grid-column:1; grid-row:1; align-self:end; font-size:1.05rem;}
+    td.artist{grid-column:1; grid-row:2; align-self:start; font-size:0.86rem;}
+    td.artist.none{display:none;}
+    tr.no-artist td.name, .hide-artist td.name{grid-row:1 / 3; align-self:center;}
+    td.td-structure{grid-column:2; grid-row:1 / 3; min-width:284px;}
+    td.bpm, td.timesig{grid-column:3; min-width:60px; text-align:right;}
+    td.bpm{grid-row:1; align-self:end; font-size:1.05rem; font-weight:500;}
+    td.bpm:not(.none)::after{content:' BPM'; font-family:'IBM Plex Sans',sans-serif; font-size:0.72rem; color:var(--text-muted);}
+    td.timesig{grid-row:2; align-self:start; font-size:0.86rem; color:var(--text-muted);}
+    td.col-am, td.col-pm{grid-column:4; min-width:48px; text-align:right; font-size:0.86rem; font-weight:500; color:var(--accent);}
+    td.col-am{grid-row:1; align-self:end;}
+    td.col-pm{grid-row:2; align-self:start;}
+    td.col-am::before{content:'AM ';}
+    td.col-pm::before{content:'PM ';}
+    td.num.none{visibility:hidden;}
+    td.refcell{grid-column:5; grid-row:1 / 3;}
+    td.refcell:empty{min-width:44px;}
+  }
+  @media (max-width: 700px){
+    body{--gutter:14px;}
+    header.top{column-gap:7px;}
+    .logo, .lockbtn{width:44px; height:44px;}
+    .tabs{gap:5px;}
+    .tabbtn{font-size:0.92rem; min-height:44px; padding:4px 2px;}
+    .toolbar .spacer{display:none;}
+    .toolbar > *{flex:1 1 40%;}
+    td.col-am, td.col-pm{min-width:0;}
+    td.num.none{display:none;}
+    td.td-structure{grid-column:1 / 5; grid-row:3; min-width:0; padding-top:6px !important;}
+    td.td-structure .structure-preview{max-width:100%;}
   }
 
   /* ---------- full-page song detail ---------- */
-  .panel{
-    background:var(--surface); border:1px solid var(--border); border-radius:14px;
-    display:flex; flex-direction:column;
-  }
-  .panel-head{
-    padding:16px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px;
-  }
-  .panel-head h2{font-size:1.4rem;}
+  .panel-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 10px; margin-bottom:12px;}
+  .panel-head h2{order:3; flex:1 0 100%; font-size:1.7rem; line-height:1.2;}
   .backbtn{
-    background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.88rem; font-weight:600;
-    line-height:1; padding:6px 4px; display:inline-flex; align-items:center; gap:5px;
+    background:none; border:none; color:var(--text-muted); cursor:pointer; font-family:inherit; font-size:0.95rem; font-weight:600;
+    line-height:1; padding:6px 10px 6px 0; min-height:44px; display:inline-flex; align-items:center; gap:5px;
   }
   .backbtn:hover{color:var(--accent);}
-  .panel-body{padding:22px 24px; display:flex; flex-direction:column; gap:16px;}
   .detail-grid{display:grid; grid-template-columns:1fr 300px; gap:28px; align-items:start;}
-  @media (max-width: 820px){ .detail-grid{grid-template-columns:1fr;} }
-  .side-meta{
-    display:flex; flex-direction:column; gap:10px; background:var(--surface-2); border:1px solid var(--border);
-    border-radius:12px; padding:14px 16px;
+  @media (max-width: 820px){
+    .detail-grid{grid-template-columns:minmax(0,1fr);}
+    /* A new song starts with its name; an existing one starts with the chart. */
+    .panel.is-new .edit-meta-col{order:-1;}
   }
-  .side-meta .row{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:0.86rem;}
-  .side-meta .row .k{color:var(--text-muted);}
-  .side-meta .row .v{font-weight:600; text-align:right;}
+  .songmeta{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 18px; margin-bottom:14px; color:var(--text-muted); font-size:1rem;}
   .edit-meta-col{display:flex; flex-direction:column; gap:14px;}
   .field{display:flex; flex-direction:column; gap:5px;}
   .field label{font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); font-weight:600;}
   .field input[type="text"], .field input[type="number"], .field input[type="url"], .field textarea{
     width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border);
-    background:var(--surface-2); color:var(--text); font-size:0.92rem; font-family:inherit;
+    background:var(--surface-2); color:var(--text); font-size:16px; min-height:44px; font-family:inherit;
   }
-  .field textarea{min-height:64px; resize:vertical; font-family:'IBM Plex Mono', monospace; font-size:0.85rem;}
+  .field textarea{min-height:64px; resize:vertical; font-family:'IBM Plex Mono', monospace;}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
   .checkrow{display:flex; gap:18px; flex-wrap:wrap;}
-  .checkfield{display:flex; align-items:center; gap:7px; font-size:0.88rem;}
-  .checkfield input{accent-color:var(--accent); width:16px; height:16px;}
+  .checkfield{display:flex; align-items:center; gap:9px; font-size:0.95rem; min-height:44px;}
+  .checkfield input{accent-color:var(--accent); width:20px; height:20px;}
   .preview-chips{display:flex; flex-wrap:wrap; gap:6px; padding:10px; background:var(--surface-2); border-radius:9px; min-height:34px;}
   .panel-foot{
-    padding:16px 20px; border-top:1px solid var(--border); display:flex; gap:10px; align-items:center;
+    position:sticky; bottom:0; z-index:5; margin:16px calc(var(--gutter) * -1) 0; background:var(--bg);
+    padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--border);
+    display:flex; gap:10px; align-items:center;
   }
-  .status-pill{font-size:0.74rem; color:var(--text-muted); margin-right:auto;}
-  .danger-text{color:var(--danger); background:none; border:1px solid transparent; font-size:0.84rem; cursor:pointer; padding:8px 4px;}
+  .status-pill{font-size:0.86rem; color:var(--text-muted); margin-right:auto;}
+  .danger-text{color:var(--danger); background:none; border:1px solid transparent; font-family:inherit; font-size:0.9rem; cursor:pointer; padding:8px 6px; min-height:44px;}
   .btn-danger{background:var(--danger); border-color:var(--danger); color:#fff; font-weight:600;}
   .btn-danger:hover{filter:brightness(1.08);}
 
@@ -275,14 +313,14 @@
   .chartnote{font-size:0.78rem; color:var(--text-muted); background:var(--surface); border:1px dashed var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;}
   .chartrows{border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:10px;}
   .chartrows-head{
-    display:grid; grid-template-columns:40px 1.3fr 1.7fr 26px; gap:6px; align-items:center;
+    display:grid; grid-template-columns:44px minmax(0,1fr) minmax(0,2fr) 44px; gap:6px; align-items:center;
     padding:6px 10px; background:var(--surface-2); border-bottom:1px solid var(--border);
     font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted);
   }
   .chartrow{
-    display:grid; grid-template-columns:40px 1.3fr 1.7fr 26px; gap:6px; align-items:start;
+    display:grid; grid-template-columns:44px minmax(0,1fr) minmax(0,2fr) 44px; gap:6px; align-items:center;
     background:var(--surface); border-bottom:1px solid var(--border); border-left:4px solid transparent;
-    padding:6px 10px;
+    padding:4px 4px 4px 0;
   }
   .chartrow:last-child{border-bottom:none;}
   .chartrow[data-color="gray"]{border-left-color:var(--sec-gray);}
@@ -292,46 +330,61 @@
   .chartrow[data-color="blue"]{border-left-color:var(--sec-blue);}
   .chartrow[data-color="green"]{border-left-color:var(--sec-green);}
   .chartrow input, .chartrow textarea{
-    font-family:inherit; font-size:0.82rem; border-radius:5px; border:1px solid transparent;
-    background:transparent; color:var(--text); padding:5px 6px; width:100%;
+    font-family:inherit; font-size:16px; border-radius:6px; border:1px solid transparent;
+    background:transparent; color:var(--text); padding:9px 8px; width:100%;
   }
+  .chartrow input{font-weight:600;}
   .chartrow input:focus, .chartrow textarea:focus{border-color:var(--border); background:var(--surface-2);}
   .chartrow textarea.cr-note{
-    resize:none; overflow:hidden; min-height:28px; line-height:1.35;
+    resize:none; overflow:hidden; min-height:42px; line-height:1.35; display:block;
   }
-  .rowmove{display:flex; flex-direction:column; gap:2px; align-items:center; padding-top:2px;}
+  .rowmove{display:flex; flex-direction:column; align-items:center;}
   .rowmove button{
-    background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:0.62rem; line-height:1;
-    padding:2px; width:20px; height:16px; border-radius:4px;
+    background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.8rem; line-height:1;
+    padding:0; width:44px; height:30px; border-radius:6px;
   }
   .rowmove button:hover:not(:disabled){color:var(--accent); background:var(--surface-2);}
   .rowmove button:disabled{opacity:0.25; cursor:default;}
   .chartrow .rowdel{
-    background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:0.95rem; padding:4px;
-    width:26px; height:26px; border-radius:6px; align-self:center;
+    background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1rem; padding:0;
+    width:44px; height:44px; border-radius:6px; align-self:center;
+  }
+  @media (max-width: 700px){
+    .chart-section{padding:12px 0 0; background:none; border:none;}
+    .chartrows-head{display:none;}
+    .chartrow{grid-template-columns:44px minmax(0,1fr) 44px; row-gap:0;}
+    .chartrow .rowmove{grid-column:1; grid-row:1 / 3;}
+    .chartrow .cr-text{grid-column:2; grid-row:1;}
+    .chartrow .cr-note{grid-column:2; grid-row:2;}
+    .chartrow .rowdel{grid-column:3; grid-row:1 / 3;}
   }
   .chartrow .rowdel:hover{color:var(--danger); background:var(--surface-2);}
   .chart-empty{font-size:0.82rem; color:var(--text-faint); font-style:italic; padding:8px 2px;}
-  .addrow-btn{width:100%; padding:8px; font-size:0.82rem;}
+  .addrow-btn{width:100%;}
   .chart-view{display:flex; flex-direction:column; gap:0; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:10px;}
-  .chart-view-row{display:flex; align-items:flex-start; gap:10px; padding:7px 10px; border-bottom:1px solid var(--border); background:var(--surface); font-size:0.86rem;}
+  .chart-view-row{display:flex; align-items:flex-start; gap:14px; padding:10px 14px 10px 12px; border-bottom:1px solid var(--border); background:var(--surface); font-size:1.05rem;}
   .chart-view-row:last-child{border-bottom:none;}
-  .chart-view-row .label{font-weight:600; min-width:120px; align-self:center;}
-  .chart-view-row .note{color:var(--text-muted); font-size:calc(0.82rem * var(--setsheet-fs, 1)); white-space:pre-line;}
+  .chart-view-row .label{font-weight:600; flex:0 0 126px; align-self:center; overflow-wrap:anywhere;}
+  .chart-view-row .note{flex:1 1 0; min-width:0; color:var(--text); font-size:calc(1.1rem * var(--setsheet-fs, 1)); line-height:1.35; white-space:pre-line; overflow-wrap:break-word;}
+  @media (max-width: 700px){
+    .chart-view-row{gap:10px; padding:9px 10px; font-size:0.95rem;}
+    .chart-view-row .label{flex-basis:104px;}
+    .chart-view-row .note{font-size:calc(1rem * var(--setsheet-fs, 1));}
+  }
   .chart-video-link{
-    display:inline-flex; align-items:center; gap:7px; font-size:0.86rem; font-weight:500;
-    color:var(--accent); text-decoration:none; padding:8px 12px; border:1px solid var(--border);
+    display:inline-flex; align-items:center; gap:7px; font-size:0.95rem; font-weight:500; min-height:44px;
+    color:var(--accent); text-decoration:none; padding:8px 14px; border:1px solid var(--border);
     border-radius:8px; background:var(--surface);
   }
   .chart-video-link:hover{border-color:var(--accent);}
   .videocell{width:14px;}
 
   /* ---------- set page: search-to-add ---------- */
-  .setsearch{position:relative; margin-bottom:14px;}
+  .setsearch{position:relative; margin:4px 0 12px;}
   .setsearch-box{position:relative;}
   .setsearch-box input{
-    width:100%; padding:10px 14px 10px 36px; border-radius:10px; border:1px solid var(--border);
-    background:var(--surface); color:var(--text); font-size:0.92rem;
+    width:100%; min-height:44px; padding:10px 14px 10px 36px; border-radius:10px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:16px;
   }
   .setsearch-box svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:0.55; width:15px; height:15px;}
   .setsearch-results{
@@ -339,85 +392,101 @@
     background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.12);
   }
   .setsearch-item{
-    display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; cursor:pointer;
-    border-bottom:1px solid var(--border); font-size:0.88rem;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; min-height:52px; cursor:pointer;
+    border-bottom:1px solid var(--border); font-size:1rem;
   }
   .setsearch-item:last-child{border-bottom:none;}
   .setsearch-item:hover{background:var(--surface-2);}
   .setsearch-item .ssi-name{font-weight:600;}
   .setsearch-item .ssi-artist{color:var(--text-muted); font-size:0.8rem; font-weight:400;}
   .setsearch-item .ssi-add{
-    font-size:0.76rem; font-weight:600; color:var(--accent); white-space:nowrap; flex:0 0 auto;
+    font-size:0.9rem; font-weight:600; color:var(--accent); white-space:nowrap; flex:0 0 auto;
   }
   .setsearch-empty{padding:12px 14px; font-size:0.84rem; color:var(--text-muted);}
-  .setsearch-item.picking{cursor:default; align-items:center;}
+  .setsearch-item.picking{cursor:default; flex-wrap:wrap;}
   .setadd-picker{display:flex; align-items:center; gap:8px; flex:0 0 auto;}
   .setadd-picker label{font-size:0.76rem; color:var(--text-muted); white-space:nowrap;}
   .setadd-numinput{
-    width:52px; padding:5px 6px; border-radius:6px; border:1px solid var(--border);
-    background:var(--bg); color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:0.86rem; text-align:center;
+    width:60px; min-height:44px; padding:5px 6px; border-radius:8px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:16px; text-align:center;
   }
   .setadd-confirm, .setadd-cancel{
-    font-family:inherit; font-size:0.76rem; font-weight:600; border-radius:6px; padding:5px 9px; cursor:pointer; border:1px solid var(--border); background:var(--surface);
+    font-family:inherit; font-size:0.9rem; font-weight:600; border-radius:8px; min-height:44px; padding:5px 14px; cursor:pointer; border:1px solid var(--border); background:var(--surface);
   }
   .setadd-confirm{color:var(--accent-ink); background:var(--accent); border-color:var(--accent);}
   .setadd-cancel{color:var(--text-muted);}
   .setadd-cancel:hover{color:var(--danger); border-color:var(--danger);}
 
-  /* ---------- set sheet text-size control ---------- */
-  .fontctrl{display:flex; align-items:center; gap:8px; margin-left:6px;}
-  .fontctrl-btn{
-    font-family:'IBM Plex Mono',monospace; font-size:0.86rem; font-weight:600; width:32px; height:32px;
-    border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer;
+  /* ---------- set bar: jump to a song + text size ---------- */
+  .setbar{display:flex; align-items:center; gap:10px;}
+  .jumps{
+    flex:1 1 0; min-width:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
   }
-  .fontctrl-btn:hover:not(:disabled){border-color:var(--accent); color:var(--accent);}
+  .jumps::-webkit-scrollbar{display:none;}
+  .jump{
+    flex:0 0 auto; max-width:170px; min-height:44px; padding:0 14px; display:inline-flex; align-items:center; gap:8px;
+    font-family:inherit; font-size:0.92rem; font-weight:600; cursor:pointer; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text-muted);
+  }
+  .jump .j-num{font-family:'IBM Plex Mono',monospace;}
+  .jump .j-name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .jump.here{background:var(--text); border-color:var(--text); color:var(--bg);}
+  .fontctrl{display:flex; align-items:center; gap:4px; flex:0 0 auto;}
+  .fontctrl-btn, .fontctrl-reset{
+    font-family:'IBM Plex Mono',monospace; min-width:44px; min-height:44px; padding:0; cursor:pointer;
+    border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text);
+  }
+  .fontctrl-btn{font-size:0.95rem; font-weight:600;}
   .fontctrl-btn:disabled{opacity:0.4; cursor:default;}
-  .fontctrl-val{font-family:'IBM Plex Mono',monospace; font-size:0.8rem; color:var(--text-muted); min-width:3.4em; text-align:center;}
-  .fontctrl-reset{
-    font-size:0.76rem; color:var(--text-muted); background:none; border:1px solid transparent; cursor:pointer;
-    padding:6px 8px; border-radius:6px;
-  }
-  .fontctrl-reset:hover{color:var(--accent); border-color:var(--border);}
+  .fontctrl-reset{border-color:transparent; background:none; font-size:0.86rem; color:var(--text-muted);}
+  @media (max-width: 700px){ .fontctrl-reset{display:none;} .jump{min-width:44px; justify-content:center; padding:0 12px;} .jump .j-name{display:none;} }
 
   /* ---------- set sheet (full-set read-through on AM/PM tabs) ---------- */
   .setsheet{display:flex; flex-direction:column; gap:16px;}
   .setsheet-song{
     background:var(--surface); border:1px solid var(--border); border-radius:14px;
-    padding:16px 18px 18px; cursor:pointer; transition:border-color .12s;
+    padding:14px; cursor:pointer; scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px);
   }
-  .setsheet-song:hover{border-color:var(--accent);}
-  .setsheet-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin-bottom:10px;}
-  .setsheet-title{display:flex; align-items:baseline; gap:10px;}
-  .setsheet-num{
-    font-family:'IBM Plex Mono',monospace; font-size:0.95rem; font-weight:600; color:var(--text-muted);
-    min-width:1.4em; text-align:right;
+  .setsheet-song .chart-view, .setsheet-song .chart-empty{margin-bottom:0;}
+  .setsheet-head{display:flex; align-items:center; gap:14px; margin-bottom:12px;}
+  .setsheet-title{flex:1 1 0; min-width:0; display:flex; align-items:baseline; gap:12px;}
+  .setsheet-num{font-family:'IBM Plex Mono',monospace; font-size:1.4rem; font-weight:500; color:var(--accent);}
+  .setsheet-title h3{font-size:1.4rem; line-height:1.2;}
+  .setsheet-artist{font-size:0.9rem; color:var(--text-muted); margin-top:2px;}
+  .tempo{white-space:nowrap; color:var(--text-muted); font-size:0.86rem;}
+  .tempo b{font-family:'IBM Plex Mono',monospace; font-size:1.4rem; font-weight:500; color:var(--text);}
+  .setsheet-tools{display:flex; align-items:center; gap:6px;}
+  .setsheet-remove, .setsheet-video{
+    display:grid; place-items:center; width:44px; height:44px; padding:0; line-height:1; cursor:pointer;
+    font-family:inherit; font-size:0.95rem; border-radius:10px; border:1px solid var(--border); background:none;
+    color:var(--text-muted); text-decoration:none;
   }
-  .setsheet-title h3{font-size:1.1rem;}
-  .setsheet-meta{display:flex; gap:10px 14px; font-size:0.8rem; color:var(--text-muted); flex-wrap:wrap; align-items:center;}
-  .setsheet-remove{
-    font-family:inherit; font-size:0.76rem; font-weight:600; color:var(--text-muted);
-    background:none; border:1px solid var(--border); border-radius:7px; width:28px; height:28px; padding:0; line-height:1; cursor:pointer;
-  }
+  .setsheet-video{color:var(--accent);}
   .setsheet-remove:hover{color:var(--danger); border-color:var(--danger);}
+  @media (max-width: 700px){
+    .setsheet{gap:12px;}
+    .setsheet-song{padding:12px 10px 10px;}
+    .setsheet-head{flex-wrap:wrap; gap:6px 12px; margin-bottom:10px;}
+    .setsheet-title{flex:1 0 100%; gap:10px;}
+    .setsheet-title h3, .setsheet-num{font-size:1.25rem;}
+    .setsheet-tools{margin-left:auto;}
+  }
   .setsheet-empty{
     padding:44px 20px; text-align:center; color:var(--text-muted);
     background:var(--surface); border:1px dashed var(--border); border-radius:14px;
   }
 
   /* ---------- set tabs ---------- */
-  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tabs{display:flex; gap:6px; flex:1 1 0; min-width:0;}
   .tabbtn{
-    font-family:inherit; font-size:0.86rem; font-weight:600; padding:8px 16px; border-radius:9px;
-    border:1px solid var(--border); background:var(--surface); color:var(--text-muted); cursor:pointer;
+    flex:1 1 0; font-family:inherit; font-size:1rem; font-weight:600; min-height:46px; padding:8px 10px; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text-muted); cursor:pointer; white-space:nowrap;
   }
   .tabbtn:hover{border-color:var(--accent);}
   .tabbtn.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
 
   /* ---------- read-only song view ---------- */
-  .viewmeta{
-    display:flex; flex-wrap:wrap; gap:6px 14px; font-size:0.84rem; color:var(--text-muted);
-    padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--border);
-  }
   .chart-view-row{border-left:4px solid transparent;}
   .chart-view-row[data-color="gray"]{border-left-color:var(--sec-gray); background:color-mix(in srgb, var(--sec-gray) 9%, var(--surface));}
   .chart-view-row[data-color="gray"] .label{color:var(--sec-gray);}
@@ -435,8 +504,7 @@
   /* ---------- editing lock + messages ---------- */
   body.locked #addBtn, body.locked #clearSetsBtn, body.locked #editModeBtn,
   body.locked #setSearchWrap, body.locked .setsheet-remove{display:none !important;}
-  .topright{display:flex; align-items:center; gap:12px;}
-  .syncstate{font-size:0.82rem; font-weight:600; color:var(--accent);}
+  .syncstate{flex:1 0 100%; font-size:0.86rem; font-weight:600; color:var(--accent);}
   .lock-error{color:var(--danger); min-height:1.3em; font-size:0.84rem; margin:8px 0 12px;}
   #passInput{width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:16px;}
   .notice{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; width:max-content; max-width:calc(100vw - 40px);
@@ -449,32 +517,42 @@
 
 <div class="wrap">
   <header class="top">
-    <div class="titleblock">
-      <h1>Drum Chart Library</h1>
-    </div>
-    <div class="topright"><span class="syncstate" id="syncState" role="status" hidden></span><button type="button" class="btn" id="lockBtn" hidden>Unlock editing</button></div>
-  </header>
-
-  <div id="listView">
+    <h1>Drum Chart Library</h1>
+    <img class="logo" src="icon.png" alt="" width="46" height="46">
     <div class="tabs" id="viewTabs">
       <button type="button" class="tabbtn" data-view="am">AM Set</button>
       <button type="button" class="tabbtn" data-view="pm">PM Set</button>
       <button type="button" class="tabbtn active" data-view="all">All Songs</button>
-      <div class="fontctrl" id="fontCtrl" hidden>
-        <button type="button" class="fontctrl-btn" id="fontDownBtn" title="Smaller text">A−</button>
-        <span class="fontctrl-val" id="fontValLabel">100%</span>
-        <button type="button" class="fontctrl-btn" id="fontUpBtn" title="Larger text">A+</button>
-        <button type="button" class="fontctrl-reset" id="fontResetBtn">Reset</button>
+    </div>
+    <button type="button" class="lockbtn" id="lockBtn" aria-label="Editing" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path class="when-off" d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        <path class="when-on" d="M8 11V7a4 4 0 0 1 7.7-1.5"/>
+      </svg>
+    </button>
+    <span class="syncstate" id="syncState" role="status" hidden></span>
+  </header>
+
+  <div id="listView">
+    <div class="stickybar setbar" id="fontCtrl" hidden>
+      <div class="jumps" id="setJumps"></div>
+      <div class="fontctrl">
+        <button type="button" class="fontctrl-btn" id="fontDownBtn" title="Smaller text" aria-label="Smaller text">A−</button>
+        <button type="button" class="fontctrl-reset" id="fontResetBtn" title="Back to normal size"><span id="fontValLabel">100%</span></button>
+        <button type="button" class="fontctrl-btn" id="fontUpBtn" title="Larger text" aria-label="Larger text">A+</button>
       </div>
     </div>
 
     <div id="tableView">
-      <div class="toolbar">
+      <div class="stickybar">
         <div class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="text" id="searchInput" placeholder="Search by name or artist…" autocomplete="off">
         </div>
-        <select id="sortSelect">
+      </div>
+      <div class="toolbar">
+        <select id="sortSelect" aria-label="Sort songs">
           <option value="name-asc">Name A–Z</option>
           <option value="name-desc">Name Z–A</option>
           <option value="am-asc">AM set order (#)</option>
@@ -483,13 +561,13 @@
           <option value="bpm-desc">BPM high–low</option>
           <option value="recent">Recently updated</option>
         </select>
+        <button type="button" class="btn" id="colToggleBtn" aria-expanded="false" aria-controls="colToggles">Columns</button>
         <span class="spacer"></span>
         <button class="btn" id="clearSetsBtn">Clear sets</button>
         <button class="btn btn-primary" id="addBtn">+ Add song</button>
       </div>
 
-      <div class="colToggles" id="colToggles">
-        <span class="ct-label">Columns:</span>
+      <div class="colToggles" id="colToggles" hidden>
         <button type="button" class="colbtn active" data-col="artist">Artist</button>
         <button type="button" class="colbtn active" data-col="bpm">BPM</button>
         <button type="button" class="colbtn active" data-col="timesig">Time</button>
@@ -519,6 +597,7 @@
       </div>
 
       <p class="footer-note">Structure legend — Intro / Ending / Breakdown <span class="chip" data-color="gray">gray</span>, Verses <span class="chip" data-color="red">red</span>, Choruses <span class="chip" data-color="yellow">yellow</span>, Bridge <span class="chip" data-color="purple">purple</span>, Instrumental / Interlude / Post-chorus / Refrain / Vamp <span class="chip" data-color="blue">blue</span>, Tag / Turn <span class="chip" data-color="green">green</span>.</p>
+      <button type="button" class="btn" id="signOutBtn" hidden>Log out of editing on this device</button>
     </div>
 
     <div class="setsearch" id="setSearchWrap" hidden>
@@ -536,7 +615,7 @@
     <div class="panel-head">
       <button type="button" class="backbtn" id="panelClose">← All Songs</button>
       <h2 id="panelTitle">Song</h2>
-      <span style="width:88px;"></span>
+      <button type="button" class="btn" id="editModeBtn">Edit</button>
     </div>
     <div class="panel-body">
       <div id="viewMode">
@@ -606,11 +685,6 @@
           </div>
         </div>
       </div>
-    </div>
-    <div class="panel-foot" id="viewFoot">
-      <span class="status-pill" id="viewStatus"></span>
-      <button class="btn" id="viewCloseBtn">Close</button>
-      <button class="btn btn-primary" id="editModeBtn">Edit</button>
     </div>
     <div class="panel-foot" id="editFoot" hidden>
       <span class="status-pill" id="panelStatus"></span>
@@ -806,10 +880,8 @@
     viewMode: document.getElementById('viewMode'),
     editMode: document.getElementById('editMode'),
     viewBody: document.getElementById('viewBody'),
-    viewFoot: document.getElementById('viewFoot'),
     editFoot: document.getElementById('editFoot'),
-    viewStatus: document.getElementById('viewStatus'),
-    viewCloseBtn: document.getElementById('viewCloseBtn'),
+    setJumps: document.getElementById('setJumps'),
     editModeBtn: document.getElementById('editModeBtn')
   };
 
@@ -867,14 +939,15 @@
       var extra = parsed.length > 4 ? '<span class="chip" data-color="unknown">+'+(parsed.length-4)+'</span>' : '';
       var structureCell = parsed.length ? '<div class="structure-preview">'+shown+extra+'</div>' : '<span class="structure-empty">not charted</span>';
       var video = chartVideoUrl(s);
-      return '<tr data-id="'+escapeHtml(s.id)+'">'+
+      var none = function(v){ return v == null || v === '' ? ' none' : ''; };
+      return '<tr data-id="'+escapeHtml(s.id)+'"'+(s.artist ? '' : ' class="no-artist"')+'>'+
         '<td class="name">'+escapeHtml(s.name || '(untitled)')+'</td>'+
-        '<td class="artist col-artist" data-label="Artist">'+escapeHtml(s.artist||'—')+'</td>'+
-        '<td class="num bpm col-bpm" data-label="BPM">'+(s.bpm!=null?s.bpm:'—')+'</td>'+
-        '<td class="num timesig col-timesig" data-label="Time">'+escapeHtml(s.timeSig||'—')+'</td>'+
-        '<td class="td-structure col-structure" data-label="Notation">'+structureCell+'</td>'+
-        '<td class="num col-am" data-label="AM #">'+(s.amNumber!=null?s.amNumber:'—')+'</td>'+
-        '<td class="num col-pm" data-label="PM #">'+(s.pmNumber!=null?s.pmNumber:'—')+'</td>'+
+        '<td class="artist col-artist'+none(s.artist)+'">'+escapeHtml(s.artist||'—')+'</td>'+
+        '<td class="num bpm col-bpm'+none(s.bpm)+'">'+(s.bpm!=null?s.bpm:'—')+'</td>'+
+        '<td class="num timesig col-timesig'+none(s.timeSig)+'">'+escapeHtml(s.timeSig||'—')+'</td>'+
+        '<td class="td-structure col-structure">'+structureCell+'</td>'+
+        '<td class="num col-am'+none(s.amNumber)+'">'+(s.amNumber!=null?s.amNumber:'—')+'</td>'+
+        '<td class="num col-pm'+none(s.pmNumber)+'">'+(s.pmNumber!=null?s.pmNumber:'—')+'</td>'+
         '<td class="refcell">'+(video ? '<a class="refbtn" href="'+escapeHtml(video)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Watch video">▶</a>' : '')+'</td>'+
         '</tr>';
     }).join('');
@@ -899,6 +972,9 @@
     var list = songsInView().slice().sort(function(a,b){
       return (a[field]==null?9999:a[field]) - (b[field]==null?9999:b[field]);
     });
+    els.setJumps.innerHTML = list.map(function(s){
+      return '<button type="button" class="jump" data-id="'+escapeHtml(s.id)+'" aria-label="'+escapeHtml(s[field]+' '+(s.name || '(untitled)'))+'"><span class="j-num">'+s[field]+'</span><span class="j-name">'+escapeHtml(s.name || '(untitled)')+'</span></button>';
+    }).join('');
     if(!list.length){
       els.setSheet.innerHTML = '<div class="setsheet-empty">No songs assigned to this set yet.</div>';
       return;
@@ -906,11 +982,6 @@
     els.setSheet.innerHTML = list.map(function(s){
       var rows = (s.chart && Array.isArray(s.chart.rows)) ? s.chart.rows : [];
       var video = chartVideoUrl(s);
-      var meta = [];
-      if(s.artist) meta.push(escapeHtml(s.artist));
-      if(s.bpm != null) meta.push(s.bpm + ' BPM');
-      if(s.timeSig) meta.push(escapeHtml(s.timeSig));
-
       var body;
       if(rows.length){
         body = '<div class="chart-view">' + rows.map(function(r){
@@ -925,20 +996,70 @@
           ? '<div class="preview-chips" style="margin-bottom:4px;">' + fallback.map(chipHtml).join('') + '</div>'
           : '<div class="chart-empty">No drum notation charted for this song yet.</div>';
       }
-      var link = video ? '<a class="chart-video-link" href="'+escapeHtml(video)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ Watch video</a>' : '';
-
+      var setName = field === 'pmNumber' ? 'PM' : 'AM';
       return '<div class="setsheet-song" data-id="'+escapeHtml(s.id)+'">'+
           '<div class="setsheet-head">'+
-            '<div class="setsheet-title"><span class="setsheet-num">'+(s[field]!=null?s[field]:'—')+'</span><h3>'+escapeHtml(s.name || '(untitled)')+'</h3></div>'+
-            '<div class="setsheet-meta">'+meta.map(function(m){return '<span>'+m+'</span>';}).join('')+
-              '<button type="button" class="setsheet-remove" data-id="'+escapeHtml(s.id)+'" title="Remove from '+(field==='pmNumber'?'PM':'AM')+' set" aria-label="Remove from '+(field==='pmNumber'?'PM':'AM')+' set">✕</button>'+
+            '<div class="setsheet-title"><span class="setsheet-num">'+(s[field]!=null?s[field]:'—')+'</span><div><h3>'+escapeHtml(s.name || '(untitled)')+'</h3>'+
+              (s.artist ? '<div class="setsheet-artist">'+escapeHtml(s.artist)+'</div>' : '')+'</div></div>'+
+            tempoHtml(s)+
+            '<div class="setsheet-tools">'+
+              (video ? '<a class="setsheet-video" href="'+escapeHtml(video)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Watch video" aria-label="Watch video">▶</a>' : '')+
+              '<button type="button" class="setsheet-remove" data-id="'+escapeHtml(s.id)+'" title="Remove from '+setName+' set" aria-label="Remove from '+setName+' set">✕</button>'+
             '</div>'+
           '</div>'+
           body +
-          (link ? '<div style="margin-top:10px;">'+link+'</div>' : '') +
         '</div>';
     }).join('');
+    markCurrentSong();
   }
+
+  function tempoHtml(s){
+    return (s.bpm != null ? '<span class="tempo"><b>'+escapeHtml(String(s.bpm))+'</b> BPM</span>' : '')+
+      (s.timeSig ? '<span class="tempo"><b>'+escapeHtml(s.timeSig)+'</b></span>' : '');
+  }
+
+  // ---------------- set bar: jump to a song, and show which one is on screen ----------------
+  var jumpedTo = null; // the song just tapped, until the page is scrolled by hand
+
+  function markCurrentSong(){
+    if(els.setSheet.hidden || els.listView.hidden) return;
+    var songs = Array.prototype.slice.call(els.setSheet.querySelectorAll('.setsheet-song'));
+    if(!songs.length) return;
+    var line = els.fontCtrl.getBoundingClientRect().bottom + 90;
+    var here = songs[0];
+    songs.forEach(function(el){ if(el.getBoundingClientRect().top <= line) here = el; });
+    var root = document.documentElement;
+    if(window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 4) here = songs[songs.length - 1];
+    var id = jumpedTo && songs.some(function(el){ return el.dataset.id === jumpedTo; }) ? jumpedTo : here.dataset.id;
+    els.setJumps.querySelectorAll('.jump').forEach(function(btn){
+      var on = btn.dataset.id === id;
+      if(on === btn.classList.contains('here')) return;
+      btn.classList.toggle('here', on);
+      if(on){
+        btn.setAttribute('aria-current', 'true');
+        els.setJumps.scrollLeft = btn.offsetLeft - els.setJumps.offsetLeft - (els.setJumps.clientWidth - btn.offsetWidth) / 2;
+      } else btn.removeAttribute('aria-current');
+    });
+  }
+
+  els.setJumps.addEventListener('click', function(e){
+    var btn = e.target.closest('.jump');
+    if(!btn) return;
+    var block = Array.prototype.find.call(els.setSheet.children, function(el){ return el.dataset.id === btn.dataset.id; });
+    if(!block) return;
+    jumpedTo = btn.dataset.id;
+    block.scrollIntoView({block:'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    markCurrentSong();
+  });
+  ['touchmove', 'wheel', 'keydown'].forEach(function(type){
+    window.addEventListener(type, function(){ jumpedTo = null; }, {passive:true});
+  });
+  var markQueued = false;
+  window.addEventListener('scroll', function(){
+    if(markQueued) return;
+    markQueued = true;
+    requestAnimationFrame(function(){ markQueued = false; markCurrentSong(); });
+  }, {passive:true});
 
   // ---------------- panel: drum-notation chart editor ----------------
   function renderChartRows(){
@@ -1052,22 +1173,19 @@
       left += '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">' + links.join('') + '</div>';
     }
 
-    var metaRows = [];
-    if(song.artist) metaRows.push(['Artist', escapeHtml(song.artist)]);
-    if(song.bpm != null) metaRows.push(['BPM', song.bpm]);
-    if(song.timeSig) metaRows.push(['Time sig', escapeHtml(song.timeSig)]);
-    if(song.amNumber != null) metaRows.push(['AM Set #', song.amNumber]);
-    if(song.pmNumber != null) metaRows.push(['PM Set #', song.pmNumber]);
-    if(song.tag) metaRows.push(['Tag', 'Yes']);
-    var right = '<div class="side-meta">' + (metaRows.length ? metaRows.map(function(m){
-      return '<div class="row"><span class="k">'+m[0]+'</span><span class="v">'+m[1]+'</span></div>';
-    }).join('') : '<div class="row"><span class="k">No details yet</span></div>') + '</div>';
-
-    els.viewBody.innerHTML = '<div class="detail-grid"><div>'+left+'</div>'+right+'</div>';
+    var meta = (song.artist ? '<span>'+escapeHtml(song.artist)+'</span>' : '') + tempoHtml(song) +
+      (song.amNumber != null ? '<span>AM set '+song.amNumber+'</span>' : '') +
+      (song.pmNumber != null ? '<span>PM set '+song.pmNumber+'</span>' : '') +
+      (song.tag ? '<span>Tag</span>' : '');
+    els.viewBody.innerHTML = (meta ? '<div class="songmeta">'+meta+'</div>' : '') + left;
   }
 
   // ---------------- panel ----------------
+  var listScroll = 0; // where the list was, so going back returns to the same song
+
   function showPanel(){
+    if(!els.listView.hidden) listScroll = window.scrollY;
+    els.panelClose.textContent = '← ' + (state.view === 'am' ? 'AM Set' : state.view === 'pm' ? 'PM Set' : 'All Songs');
     els.listView.hidden = true;
     els.panel.hidden = false;
     window.scrollTo(0,0);
@@ -1077,10 +1195,10 @@
     state.panelSong = song;
     els.panelTitle.textContent = song.name || '(untitled)';
     renderViewMode(song);
-    els.viewStatus.textContent = song.notionUrl ? 'Linked to Notion' : 'Not yet in Notion';
     els.viewMode.hidden = false;
     els.editMode.hidden = true;
-    els.viewFoot.hidden = false;
+    els.editModeBtn.hidden = false;
+    document.body.classList.remove('in-form');
     els.editFoot.hidden = true;
     showPanel();
   }
@@ -1105,16 +1223,19 @@
     renderChartRows();
     els.chartNote.innerHTML = (song && song.chart && song.chart.note) ? '<div class="chartnote">'+escapeHtml(song.chart.note)+'</div>' : '';
     els.deleteBtn.hidden = !song;
-    els.panelStatus.textContent = song && song.notionUrl ? 'Linked to Notion' : (song ? 'Not yet in Notion' : '');
+    setSaveStatus('', false);
+    els.panel.classList.toggle('is-new', !song);
     els.viewMode.hidden = true;
     els.editMode.hidden = false;
-    els.viewFoot.hidden = true;
+    els.editModeBtn.hidden = true;
+    document.body.classList.add('in-form');
     els.editFoot.hidden = false;
     showPanel();
     // textareas were auto-fit while the panel was still hidden (scrollHeight reads 0
     // for hidden elements), so re-run the fit now that the panel is actually visible.
     els.chartRows.querySelectorAll('textarea.cr-note').forEach(autoGrow);
-    document.getElementById('f-name').focus({preventScroll:true});
+    // Only a new song starts in the name box, so opening one to edit doesn't pop up the keyboard.
+    if(!song) document.getElementById('f-name').focus({preventScroll:true});
   }
 
   // Clicking a song opens the read-only "how it looks in Notion" view; "+ Add song" goes
@@ -1126,7 +1247,12 @@
 
   function closePanel(){
     els.panel.hidden = true;
-    els.listView.hidden = false;
+    document.body.classList.remove('in-form');
+    if(els.listView.hidden){
+      els.listView.hidden = false;
+      window.scrollTo(0, listScroll);
+      markCurrentSong();
+    }
     state.panelSong = null;
   }
 
@@ -1330,7 +1456,6 @@
     if(song) openPanel(song);
   });
   els.panelClose.addEventListener('click', closePanel);
-  els.viewCloseBtn.addEventListener('click', closePanel);
   els.editModeBtn.addEventListener('click', function(){
     var latest = state.songs.find(function(s){ return s.id === state.panelSong.id; });
     if(latest) showEdit(latest); else closePanel();
@@ -1378,6 +1503,13 @@
       });
     });
 
+    var toggleBtn = document.getElementById('colToggleBtn');
+    toggleBtn.addEventListener('click', function(){
+      var bar = document.getElementById('colToggles');
+      bar.hidden = !bar.hidden;
+      toggleBtn.setAttribute('aria-expanded', String(!bar.hidden));
+    });
+
     applyState();
   })();
 
@@ -1392,7 +1524,7 @@
     }catch(e){ scale = 1; }
 
     function apply(){
-      els.setSheet.style.setProperty('--setsheet-fs', scale.toFixed(2));
+      document.documentElement.style.setProperty('--setsheet-fs', scale.toFixed(2));
       els.fontValLabel.textContent = Math.round(scale * 100) + '%';
       els.fontDownBtn.disabled = scale <= MIN + 1e-9;
       els.fontUpBtn.disabled = scale >= MAX - 1e-9;
@@ -1574,6 +1706,7 @@
 
   els.tabs.forEach(function(btn){
     btn.addEventListener('click', function(){
+      if(!els.panel.hidden){ closePanel(); window.scrollTo(0,0); } // tapped from a song page
       state.view = btn.dataset.view;
       els.tabs.forEach(function(b){ b.classList.toggle('active', b === btn); });
       els.setSearchInput.value = '';
@@ -1583,6 +1716,8 @@
       if(state.view === 'am') els.sort.value = 'am-asc';
       else if(state.view === 'pm') els.sort.value = 'pm-asc';
       else els.sort.value = 'name-asc';
+      jumpedTo = null;
+      els.setJumps.scrollLeft = 0;
       renderAll();
     });
   });
@@ -1590,6 +1725,7 @@
 
   // ---------------- editing lock ----------------
   var lockBtn = document.getElementById('lockBtn');
+  var signOutBtn = document.getElementById('signOutBtn');
   var lockModal = document.getElementById('lockModal');
   var passInput = document.getElementById('passInput');
   var lockError = document.getElementById('lockError');
@@ -1597,25 +1733,44 @@
 
   function closeLockModal(){ lockModal.hidden = true; passInput.value = ''; lockError.textContent = ''; }
 
+  // Logging in happens once per device. After that the lock just switches editing on and off.
+  var EDITING_KEY = 'drumChartLibrary.editing';
+  var editingOn = true;
+  try{ editingOn = localStorage.getItem(EDITING_KEY) !== 'off'; }catch(e){}
+
+  function setEditing(on){
+    editingOn = on;
+    try{ localStorage.setItem(EDITING_KEY, on ? 'on' : 'off'); }catch(e){}
+    applyLock();
+  }
+
+  function applyLock(){
+    var user = firebase.auth().currentUser;
+    signOutBtn.hidden = !user;
+    setUnlocked(!!user && editingOn);
+  }
+
   function setUnlocked(on){
     document.body.classList.toggle('locked', !on);
-    lockBtn.textContent = on ? 'Lock editing' : 'Unlock editing';
+    lockBtn.setAttribute('aria-pressed', String(on));
+    lockBtn.title = on ? 'Editing is on. Tap to turn it off.' : 'Editing is off. Tap to turn it on.';
     lockBtn.hidden = false;
     if(!on && !els.panel.hidden && !els.editMode.hidden) closePanel();
     renderAll();
   }
 
   lockBtn.addEventListener('click', function(){
-    if(firebase.auth().currentUser){ firebase.auth().signOut(); return; }
+    if(firebase.auth().currentUser){ setEditing(!editingOn); return; }
     lockModal.hidden = false;
     passInput.focus();
   });
+  signOutBtn.addEventListener('click', function(){ firebase.auth().signOut(); });
   document.getElementById('lockCancelBtn').addEventListener('click', closeLockModal);
   document.getElementById('lockForm').addEventListener('submit', function(e){
     e.preventDefault();
     lockSubmitBtn.disabled = true;
     lockError.textContent = '';
-    firebase.auth().signInWithEmailAndPassword(EDITOR_EMAIL, passInput.value).then(closeLockModal, function(err){
+    firebase.auth().signInWithEmailAndPassword(EDITOR_EMAIL, passInput.value).then(function(){ setEditing(true); closeLockModal(); }, function(err){
       var code = err && err.code;
       lockError.textContent =
         code === 'auth/network-request-failed' ? 'No internet connection. Try again once you are online.' :
@@ -1656,7 +1811,7 @@
     }
     firebase.initializeApp(cfg);
     db = firebase.firestore();
-    firebase.auth().onAuthStateChanged(function(user){ setUnlocked(!!user); });
+    firebase.auth().onAuthStateChanged(applyLock);
     // Store the songs on this device so the charts open without internet.
     db.enablePersistence({synchronizeTabs:true}).then(function(){ offlineReady = true; }, function(e){
       console.warn('offline storage unavailable', e && e.code);
