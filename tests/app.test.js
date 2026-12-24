@@ -75,6 +75,23 @@ function serve() {
   await page.click('.jump:nth-child(3)'); await page.waitForTimeout(100);
   check('jump button marks its song', await page.textContent('.jump.here .j-num') === '3');
 
+  await page.click('.setsheet-song:nth-child(2) h3');
+  check('a song in a set opens in editing', await page.isVisible('#editMode') && !await page.isVisible('#viewMode'));
+  await page.click('#cancelBtn');
+  check('Done goes back to the set', await page.isVisible('#setSheet') && !await page.isVisible('#panel'));
+  await page.click('#lockBtn'); await page.click('.setsheet-song:nth-child(2)', { position: { x: 60, y: 70 } });
+  check('with editing off a tap in the set opens nothing', await page.isVisible('#setSheet') && !await page.isVisible('#panel'));
+  await page.click('.setsheet-song:nth-child(2) h3');
+  check('with editing off the title still opens editing', await page.isVisible('#editMode'));
+  await page.click('#cancelBtn');
+  check('editing is still off after Done', await page.isVisible('#setSheet') && !await page.isVisible('.setsheet-remove'));
+  // Really logging out would hide the made-up songs, which only exist on this device.
+  await page.evaluate(() => Object.defineProperty(firebase.auth(), 'currentUser', { value: null, configurable: true }));
+  await page.click('.setsheet-song:nth-child(2) h3');
+  check('a title opens nothing on a device that is not logged in', await page.isVisible('#setSheet') && !await page.isVisible('#panel'));
+  await page.evaluate(() => { delete firebase.auth().currentUser; });
+  await page.click('#lockBtn');
+
   await page.click('[data-view=all]'); await page.click('tr[data-id=s0]'); await page.click('#editModeBtn');
   check('a song with sections opens on what to play', await page.isVisible('.cr-note') && !await page.isVisible('#f-name') && !await page.isVisible('.cr-text'));
   await page.click('#editSteps [data-step="1"]');

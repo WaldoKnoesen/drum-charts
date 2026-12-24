@@ -123,10 +123,7 @@
   /* Covers the strip behind the iPad / phone status bar. */
   .stickybar::before{content:''; position:absolute; left:0; right:0; bottom:100%; height:env(safe-area-inset-top,0px); background:var(--bg);}
 
-  /* ---------- toolbar ---------- */
-  .toolbar{
-    display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 12px;
-  }
+  /* ---------- search and buttons ---------- */
   .search{position:relative;}
   .search input{
     width:100%; min-height:44px; padding:9px 12px 9px 36px; border-radius:10px; border:1px solid var(--border);
@@ -144,10 +141,16 @@
     background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600;
   }
   .btn-primary:hover{filter:brightness(1.05);}
-  .spacer{flex:1 1 auto;}
+
+  .colToggles{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px;}
+  /* All Songs: search and every button on one line that stays on screen. On a phone the buttons are icons. */
+  .listbar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;}
+  .listbar .search{flex:1 1 0; min-width:0;}
+  .listbar .search input{text-overflow:ellipsis;}
+  .listbar .colToggles{flex:1 0 100%; margin:0;}
+  .phone-only{display:none;}
 
   /* ---------- column visibility toggles ---------- */
-  .colToggles{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px;}
   .colbtn{
     font-family:inherit; font-size:0.86rem; min-height:40px; padding:5px 14px; border-radius:999px; cursor:pointer;
     border:1px solid var(--border); background:var(--surface); color:var(--text-muted);
@@ -208,32 +211,35 @@
 
   .empty-state{padding:60px 20px; text-align:center; color:var(--text-muted);}
 
-  /* ---------- song list on iPad upright and phone: two-line rows ---------- */
+  /* ---------- song list on iPad upright and phone: two-line rows ----------
+     Two lines: name over artist, AM over PM. Anything with nothing above or below it, because the
+     song has none or the column is hidden, takes both lines and so sits in the middle. */
   @media (max-width: 1000px){
     thead{display:none;}
     table, tbody, tbody tr:not([data-id]), .empty-state{display:block;}
     tbody tr[data-id]{
-      display:grid; grid-template-columns:minmax(0,1fr) auto auto auto auto; column-gap:12px; row-gap:1px;
-      align-items:center; padding:9px 4px 9px 14px; min-height:62px;
+      display:grid; grid-template-columns:minmax(0,1fr) auto auto auto auto; column-gap:10px;
+      align-items:center; align-content:center; position:relative; padding:9px 56px 9px 14px; min-height:62px;
     }
+    .hide-artist tbody tr[data-id]{min-height:54px;}
     tbody tr[data-id] td{padding:0; width:auto;}
     td.name{grid-column:1; grid-row:1; align-self:end; font-size:1.05rem;}
     td.artist{grid-column:1; grid-row:2; align-self:start; font-size:0.86rem;}
     td.artist.none{display:none;}
     tr.no-artist td.name, .hide-artist td.name{grid-row:1 / 3; align-self:center;}
     td.td-structure{grid-column:2; grid-row:1 / 3; min-width:284px;}
-    td.bpm, td.timesig{grid-column:3; min-width:60px; text-align:right;}
-    td.bpm{grid-row:1; align-self:end; font-size:1.05rem; font-weight:500;}
+    td.bpm, td.timesig{grid-row:1 / 3; text-align:right; font-size:1.05rem; font-weight:500; white-space:nowrap;}
+    td.bpm{grid-column:3; min-width:62px;}
+    td.timesig{grid-column:4; min-width:34px;}
     td.bpm:not(.none)::after{content:' BPM'; font-family:'IBM Plex Sans',sans-serif; font-size:0.72rem; color:var(--text-muted);}
-    td.timesig{grid-row:2; align-self:start; font-size:0.86rem; color:var(--text-muted);}
-    td.col-am, td.col-pm{grid-column:4; min-width:48px; text-align:right; font-size:0.86rem; font-weight:500; color:var(--accent);}
+    td.col-am, td.col-pm{grid-column:5; min-width:38px; text-align:right; font-size:0.86rem; font-weight:500; color:var(--accent);}
     td.col-am{grid-row:1; align-self:end;}
     td.col-pm{grid-row:2; align-self:start;}
     td.col-am::before{content:'AM ';}
     td.col-pm::before{content:'PM ';}
     td.num.none{visibility:hidden;}
-    td.refcell{grid-column:5; grid-row:1 / 3;}
-    td.refcell:empty{min-width:44px;}
+    td.refcell{position:absolute; right:4px; top:0; bottom:0; display:grid; align-items:center;}
+    tr.in-am:not(.in-pm) td.col-am, tr.in-pm:not(.in-am) td.col-pm, .hide-pm td.col-am, .hide-am td.col-pm{grid-row:1 / 3; align-self:center;}
   }
   @media (max-width: 700px){
     body{--gutter:14px;}
@@ -241,11 +247,35 @@
     .logo, .lockbtn{width:44px; height:44px;}
     .tabs{gap:5px;}
     .tabbtn{font-size:0.92rem; min-height:44px; padding:4px 2px;}
-    .toolbar .spacer{display:none;}
-    .toolbar > *{flex:1 1 40%;}
-    td.col-am, td.col-pm{min-width:0;}
-    td.num.none{display:none;}
-    td.td-structure{grid-column:1 / 5; grid-row:3; min-width:0; padding-top:6px !important;}
+    .wide-only{display:none;}
+    .phone-only{display:block; width:20px; height:20px;}
+    .listbar{gap:5px;}
+    .listbar .search input{padding-left:32px; padding-right:6px;}
+    .listbar .search svg{left:10px;}
+    .listbar .btn, .sortbox{display:grid; place-items:center; width:44px; height:44px; padding:0;}
+    /* The sort list itself lies unseen over its icon, so a tap opens the usual menu. */
+    .sortbox{position:relative; border:1px solid var(--border); border-radius:9px; background:var(--surface);}
+    .sortbox select{position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px;}
+    .sortbox:focus-within{outline:2px solid var(--accent); outline-offset:1px;}
+    .colbtn{padding-inline:9px;}
+    .colToggles{gap:4px;}
+    /* The set numbers go under the BPM and time, and the notation under everything. */
+    tbody tr[data-id]{grid-template-columns:minmax(0,1fr) auto auto; column-gap:6px; padding:9px 50px 9px 12px;}
+    td.bpm{grid-column:2; min-width:0;}
+    td.timesig{grid-column:3;}
+    .tablewrap:not(.hide-am) tr.in-am td.bpm, .tablewrap:not(.hide-am) tr.in-am td.timesig,
+    .tablewrap:not(.hide-pm) tr.in-pm td.bpm, .tablewrap:not(.hide-pm) tr.in-pm td.timesig{grid-row:1; align-self:end;}
+    td.col-am, td.col-pm{grid-row:2; align-self:start; min-width:0;}
+    td.col-am{grid-column:2;}
+    td.col-pm{grid-column:3;}
+    tr.in-am:not(.in-pm) td.col-am, tr.in-pm:not(.in-am) td.col-pm, .hide-pm td.col-am, .hide-am td.col-pm{grid-column:2 / 4; grid-row:2; align-self:start;}
+    /* No BPM or time showing above the set number. */
+    .tablewrap.hide-bpm.hide-timesig tr td:is(.col-am, .col-pm),
+    .tablewrap.hide-bpm tr.no-time td:is(.col-am, .col-pm),
+    .tablewrap.hide-timesig tr.no-bpm td:is(.col-am, .col-pm),
+    .tablewrap tr.no-bpm.no-time td:is(.col-am, .col-pm){grid-row:1 / 3; align-self:center;}
+    td.col-am.none, td.col-pm.none{display:none;}
+    td.td-structure{grid-column:1 / 4; grid-row:3; min-width:0; padding-top:6px !important;}
     td.td-structure .structure-preview{max-width:100%;}
   }
 
@@ -476,7 +506,7 @@
   .setsheet-title{flex:1 1 0; min-width:0; display:flex; align-items:baseline; gap:12px;}
   .setsheet-num{font-family:'IBM Plex Mono',monospace; font-size:1.4rem; font-weight:500; color:var(--accent);}
   .setsheet-title h3{font-size:1.4rem; line-height:1.2;}
-  .setsheet-artist{font-size:0.9rem; color:var(--text-muted); margin-top:2px;}
+  .setsheet-title h3, .setsheet-num{padding-block:8px; margin-block:-8px;} /* easier to tap */
   .tempo{white-space:nowrap; color:var(--text-muted); font-size:0.86rem;}
   .tempo b{font-family:'IBM Plex Mono',monospace; font-size:1.4rem; font-weight:500; color:var(--text);}
   .setsheet-tools{display:flex; align-items:center; gap:6px;}
@@ -490,10 +520,15 @@
   @media (max-width: 700px){
     .setsheet{gap:12px;}
     .setsheet-song{padding:12px 10px 10px;}
-    .setsheet-head{flex-wrap:wrap; gap:6px 12px; margin-bottom:10px;}
-    .setsheet-title{flex:1 0 100%; gap:10px;}
-    .setsheet-title h3, .setsheet-num{font-size:1.25rem;}
-    .setsheet-tools{margin-left:auto;}
+    /* One line: a long title is cut short so the tempo and buttons always fit beside it. */
+    .setsheet-head{gap:8px; margin-bottom:8px;}
+    .setsheet-title{gap:8px;}
+    .setsheet-title h3{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .setsheet-title h3, .setsheet-num{font-size:1.2rem;}
+    .setsheet-head .tempo{font-size:0.72rem;}
+    .setsheet-head .tempo b{font-size:1.1rem; letter-spacing:-0.03em;}
+    .setsheet-tools{gap:0; margin-right:-10px;}
+    .setsheet-remove, .setsheet-video{border-color:transparent;}
   }
   .setsheet-empty{
     padding:44px 20px; text-align:center; color:var(--text-muted);
@@ -506,6 +541,7 @@
     flex:1 1 0; font-family:inherit; font-size:1rem; font-weight:600; min-height:46px; padding:8px 10px; border-radius:10px;
     border:1px solid var(--border); background:var(--surface); color:var(--text-muted); cursor:pointer; white-space:nowrap;
   }
+  @media (max-width: 380px){ .tabbtn{padding-inline:2px; font-size:0.92rem;} }
   .tabbtn:hover{border-color:var(--accent);}
   .tabbtn.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
 
@@ -526,7 +562,8 @@
 
   /* ---------- editing lock + messages ---------- */
   body.locked #addBtn, body.locked #clearSetsBtn, body.locked #editModeBtn,
-  body.locked #setSearchWrap, body.locked .setsheet-remove{display:none !important;}
+  body.locked #setSearchWrap, body.locked .setsheet-tools{display:none !important;}
+  body.locked .chart-view-row{cursor:default;}
   .syncstate{flex:1 0 100%; font-size:0.86rem; font-weight:600; color:var(--accent);}
   .lock-error{color:var(--danger); min-height:1.3em; font-size:0.84rem; margin:8px 0 12px;}
   #passInput{width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:16px;}
@@ -568,27 +605,26 @@
     </div>
 
     <div id="tableView">
-      <div class="stickybar">
+      <div class="stickybar listbar">
         <div class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="searchInput" placeholder="Search by name or artist…" autocomplete="off">
+          <input type="text" id="searchInput" placeholder="Search songs" aria-label="Search by name or artist" autocomplete="off">
         </div>
-      </div>
-      <div class="toolbar">
-        <select id="sortSelect" aria-label="Sort songs">
-          <option value="name-asc">Name A–Z</option>
-          <option value="name-desc">Name Z–A</option>
-          <option value="am-asc">AM set order (#)</option>
-          <option value="pm-asc">PM set order (#)</option>
-          <option value="bpm-asc">BPM low–high</option>
-          <option value="bpm-desc">BPM high–low</option>
-          <option value="recent">Recently updated</option>
-        </select>
-        <button type="button" class="btn" id="colToggleBtn" aria-expanded="false" aria-controls="colToggles">Columns</button>
-        <span class="spacer"></span>
-        <button class="btn" id="clearSetsBtn">Clear sets</button>
-        <button class="btn btn-primary" id="addBtn">+ Add song</button>
-      </div>
+        <span class="sortbox">
+          <svg class="phone-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>
+          <select id="sortSelect" aria-label="Sort songs">
+            <option value="name-asc">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+            <option value="am-asc">AM set order (#)</option>
+            <option value="pm-asc">PM set order (#)</option>
+            <option value="bpm-asc">BPM low–high</option>
+            <option value="bpm-desc">BPM high–low</option>
+            <option value="recent">Recently updated</option>
+          </select>
+        </span>
+        <button type="button" class="btn" id="colToggleBtn" aria-label="Columns" title="Columns" aria-expanded="false" aria-controls="colToggles"><svg class="phone-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg><span class="wide-only">Columns</span></button>
+        <button type="button" class="btn" id="clearSetsBtn" aria-label="Clear sets" title="Clear sets"><svg class="phone-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 12h9M3 18h7M16 14l5 5M21 14l-5 5"/></svg><span class="wide-only">Clear sets</span></button>
+        <button type="button" class="btn btn-primary" id="addBtn" aria-label="Add song" title="Add song"><svg class="phone-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="wide-only">+ Add song</span></button>
 
       <div class="colToggles" id="colToggles" hidden>
         <button type="button" class="colbtn active" data-col="artist">Artist</button>
@@ -597,6 +633,7 @@
         <button type="button" class="colbtn active" data-col="structure">Notation</button>
         <button type="button" class="colbtn active" data-col="am">AM #</button>
         <button type="button" class="colbtn active" data-col="pm">PM #</button>
+      </div>
       </div>
 
       <div class="tablewrap" id="tableWrap">
@@ -989,7 +1026,7 @@
       var structureCell = parsed.length ? '<div class="structure-preview">'+shown+extra+'</div>' : '<span class="structure-empty">not charted</span>';
       var video = chartVideoUrl(s);
       var none = function(v){ return v == null || v === '' ? ' none' : ''; };
-      return '<tr data-id="'+escapeHtml(s.id)+'"'+(s.artist ? '' : ' class="no-artist"')+'>'+
+      return '<tr data-id="'+escapeHtml(s.id)+'" class="'+(s.artist ? '' : 'no-artist')+(s.bpm != null ? '' : ' no-bpm')+(s.timeSig ? '' : ' no-time')+(s.amNumber != null ? ' in-am' : '')+(s.pmNumber != null ? ' in-pm' : '')+'">'+
         '<td class="name">'+escapeHtml(s.name || '(untitled)')+'</td>'+
         '<td class="artist col-artist'+none(s.artist)+'">'+escapeHtml(s.artist||'—')+'</td>'+
         '<td class="num bpm col-bpm'+none(s.bpm)+'">'+(s.bpm!=null?s.bpm:'—')+'</td>'+
@@ -1048,8 +1085,7 @@
       var setName = field === 'pmNumber' ? 'PM' : 'AM';
       return '<div class="setsheet-song" data-id="'+escapeHtml(s.id)+'">'+
           '<div class="setsheet-head">'+
-            '<div class="setsheet-title"><span class="setsheet-num">'+(s[field]!=null?s[field]:'—')+'</span><div><h3>'+escapeHtml(s.name || '(untitled)')+'</h3>'+
-              (s.artist ? '<div class="setsheet-artist">'+escapeHtml(s.artist)+'</div>' : '')+'</div></div>'+
+            '<div class="setsheet-title"><span class="setsheet-num">'+(s[field]!=null?s[field]:'—')+'</span><h3>'+escapeHtml(s.name || '(untitled)')+'</h3></div>'+
             tempoHtml(s)+
             '<div class="setsheet-tools">'+
               (video ? '<a class="setsheet-video" href="'+escapeHtml(video)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Watch video" aria-label="Watch video">▶</a>' : '')+
@@ -1297,9 +1333,11 @@
   }
   els.editMode.addEventListener('input', formChanged);
 
+  var openedFromSet = false; // editing was opened by tapping the song in a set
   function leaveForm(){
-    // An existing song goes back to its page; a new, unsaved one closes.
-    var latest = state.editingId && state.songs.find(function(s){ return s.id === state.editingId; });
+    // A song opened from a set goes back to that set, and an existing one opened from
+    // its page goes back to its page. A new, unsaved one closes.
+    var latest = !openedFromSet && state.editingId && state.songs.find(function(s){ return s.id === state.editingId; });
     if(latest) showView(latest); else closePanel();
   }
   var leaveModal = document.getElementById('leaveModal');
@@ -1374,7 +1412,8 @@
   }
 
   // rowIndex: the section to start on, when it was tapped on the song's page.
-  function showEdit(song, rowIndex){
+  function showEdit(song, rowIndex, fromSet){
+    openedFromSet = !!fromSet;
     state.isNew = !song;
     state.editingId = song ? song.id : null;
     document.getElementById('f-name').value = song ? song.name || '' : '';
@@ -1402,9 +1441,10 @@
     els.viewMode.hidden = true;
     els.editMode.hidden = false;
     els.editModeBtn.hidden = true;
-    document.body.classList.add('in-form');
     els.editFoot.hidden = false;
     showPanel();
+    // After showPanel, which notes where the list was: hiding the header buttons moves the page.
+    document.body.classList.add('in-form');
     // Go to what still needs doing. This runs once the page is showing, so the notes can be sized to fit.
     goStep(!song ? 1 : hasRows ? 3 : 2);
     // Only a new song starts in the name box, so opening one to edit doesn't pop up the keyboard.
@@ -1655,10 +1695,17 @@
       removeSongFromSet(removeBtn.dataset.id);
       return;
     }
+    // With editing off the set is safe to use on stage: a scroll taken for a tap opens nothing.
+    // Only the song's number and title still open it, on a device that is allowed to edit.
+    if(document.body.classList.contains('locked') &&
+      !(firebase.auth().currentUser && e.target.closest('.setsheet-title h3, .setsheet-num'))) return;
     var block = e.target.closest('.setsheet-song');
     if(!block) return;
     var song = state.songs.find(function(s){return s.id === block.dataset.id;});
-    if(song) openPanel(song);
+    if(!song) return;
+    // Go straight to editing: to one section's notes if that was tapped.
+    var line = e.target.closest('.chart-view-row');
+    showEdit(song, line ? Array.prototype.indexOf.call(line.parentNode.children, line) : null, true);
   });
   els.panelClose.addEventListener('click', closePanel);
   els.editModeBtn.addEventListener('click', function(){

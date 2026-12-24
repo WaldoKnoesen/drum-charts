@@ -26,9 +26,15 @@ A single-page app for a church drummer: a song library with section-by-section d
 - Edit page: Cancel, song name and Save stay at the top, clear of the keyboard. Leaving with unsaved changes asks first.
 - Editing has three steps: Song info, Sections (their order), What to play. Most time goes into What to play, so a song that already has sections opens there, a song without any opens on Sections, and only a new song starts on Song info. The steps can be tapped in any order, and Save works from each.
 - The chart being edited looks like the finished chart. In Sections, tapping a section shows Up, Down, Copy and Remove, and new sections go below it. Remove can be undone.
+- With editing on, tapping a song in the AM or PM set opens it for editing (on the tapped section, if one was tapped), and Done goes back to the same place in that set. With editing off, tapping a song's sections in a set does nothing and the video button is hidden: this is the safe mode for playing, so a scroll taken for a tap can't open anything. Tapping the song's number or title still opens it for editing, on a device that is logged in; editing stays off after Done. All Songs still opens songs.
 - With editing on, tapping a section on a song's page opens its notes for editing.
 - The text size control affects only the "what to play" text, in the sets and on the song page. Section labels are vertically centred.
 - In a set, the bar with the song jump buttons and text size stays on screen while scrolling. On a phone the buttons show numbers only.
+- In a set on a phone, the song title, BPM, time and buttons stay on one line; a long title is cut short with "…".
+- The sets don't show the artist. It is in All Songs and on the song's page.
+- BPM and time signature are always side by side.
+- All Songs: search, sort, Columns, Clear sets and Add share one line at every size, and it stays on screen while scrolling. On a phone the buttons are icons.
+- In All Songs, each row's text is centred vertically whichever columns are hidden.
 - Song list layouts: table above 1000px, two-line rows on an upright iPad, and the same with the notation underneath at 700px and below.
 - Buttons are at least 44px tall, and form text is at least 16px so iPads and phones don't zoom in when typing.
 - The remove button is just an X. The notation boxes have no placeholder text.
