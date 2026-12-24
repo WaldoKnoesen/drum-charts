@@ -76,16 +76,35 @@ function serve() {
   check('jump button marks its song', await page.textContent('.jump.here .j-num') === '3');
 
   await page.click('[data-view=all]'); await page.click('tr[data-id=s0]'); await page.click('#editModeBtn');
+  check('a song with sections opens on what to play', await page.isVisible('.cr-note') && !await page.isVisible('#f-name') && !await page.isVisible('.cr-text'));
+  await page.click('#editSteps [data-step="1"]');
   await page.fill('#f-artist', 'New Artist'); await page.click('#saveBtn'); await page.waitForTimeout(300);
   const s0 = await song('s0');
   check('edit saved, hidden note kept', s0.artist === 'New Artist' && s0.chart.note === 'keep me', s0);
   check('save keeps the page open', await page.isVisible('#editMode'));
+  await page.click('.nextbtn');
+  const names = () => page.$$eval('.cr-text', els => els.map(e => e.value).join(' '));
+  await page.click('.addchip[data-text=Chorus]'); await page.click('.addchip[data-text=Bridge]');
+  await page.click('.chartrow:nth-child(1)'); await page.click('.addchip[data-text="Verse 1"]');
+  check('new section goes below the chosen one', await names() === 'Intro Verse 1 Chorus Bridge', await names());
+  await page.click('.chartrow.active .rowdel'); await page.click('#undoRowBtn');
+  check('removed section can be put back', await names() === 'Intro Verse 1 Chorus Bridge', await names());
+  await page.click('#cancelBtn');
+  check('leaving with unsaved changes asks first', await page.isVisible('#leaveModal') && await page.isVisible('#editMode'));
+  await page.click('#stayBtn');
+  await page.click('#addBar [data-step="3"]'); await page.fill('.chartrow:nth-child(4) .cr-note', 'Big');
+  await page.click('#editSteps [data-step="2"]'); await page.fill('.chartrow:nth-child(4) .cr-text', ''); await page.click('#editSteps [data-step="3"]'); await page.click('#saveBtn');
+  check('notes without a section name are not dropped', (await page.textContent('#panelStatus')).startsWith('Name the marked section') && await page.isVisible('.needs-name') && (await song('s0')).chart.rows.length === 1);
+  await page.fill('.chartrow:nth-child(4) .cr-text', 'Tag'); await page.click('#saveBtn'); await page.waitForTimeout(300);
+  check('sections saved in order', (await song('s0')).chart.rows.map(r => r.text).join(' ') === 'Intro Verse 1 Chorus Tag');
+  await page.click('#cancelBtn');
+  check('leaving after saving does not ask', !await page.isVisible('#leaveModal') && await page.isVisible('#viewMode'));
   await page.click('#panelClose');
 
   server.closeAllConnections(); server.close(); await ctx.setOffline(true);
   await page.reload(); await count(5);
   check('opens offline, still unlocked', await page.isVisible('#addBtn'));
-  await page.click('#addBtn'); await page.fill('#f-name', 'Offline Song'); await page.click('#saveBtn'); await page.waitForTimeout(700);
+  await page.click('#addBtn'); check('a new song starts with its info', await page.isVisible('#f-name') && !await page.isVisible('#chartRows')); await page.fill('#f-name', 'Offline Song'); await page.click('#saveBtn'); await page.waitForTimeout(700);
   check('offline save says so', (await page.textContent('#panelStatus')).startsWith('Saved on this device'), await page.textContent('#panelStatus'));
   await page.fill('#f-artist', 'Again'); await page.click('#saveBtn'); await page.waitForTimeout(700);
   await page.reload(); await count(6);

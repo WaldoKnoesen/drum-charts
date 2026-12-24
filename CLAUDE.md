@@ -22,7 +22,11 @@ A single-page app for a church drummer: a song library with section-by-section d
 ## Behaviour the owner asked for
 - Removing a song renumbers the rest of that set 1..n.
 - Adding from search asks for the Set #, then moves later songs down.
-- Save keeps the edit page open and shows "Saved."
+- Save keeps the edit page open and shows "Saved." Cancel then reads "Done".
+- Edit page: Cancel, song name and Save stay at the top, clear of the keyboard. Leaving with unsaved changes asks first.
+- Editing has three steps: Song info, Sections (their order), What to play. Most time goes into What to play, so a song that already has sections opens there, a song without any opens on Sections, and only a new song starts on Song info. The steps can be tapped in any order, and Save works from each.
+- The chart being edited looks like the finished chart. In Sections, tapping a section shows Up, Down, Copy and Remove, and new sections go below it. Remove can be undone.
+- With editing on, tapping a section on a song's page opens its notes for editing.
 - The text size control affects only the "what to play" text, in the sets and on the song page. Section labels are vertically centred.
 - In a set, the bar with the song jump buttons and text size stays on screen while scrolling. On a phone the buttons show numbers only.
 - Song list layouts: table above 1000px, two-line rows on an upright iPad, and the same with the notation underneath at 700px and below.
